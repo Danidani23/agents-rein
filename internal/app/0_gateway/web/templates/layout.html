@@ -49,7 +49,7 @@
     <div class="action-bar">
       <h1>{{.Title}}</h1>
       {{if .Actions}}<div class="actions" role="toolbar" aria-label="What can be done on this page">
-        {{range .Actions}}<a class="action{{if .UndoesWork}} undoes-work{{end}}" href="{{.Link}}" aria-label="{{.Label}}: {{.Hint}}" data-hint="{{.Hint}}">{{icon .Icon}}<span>{{.Label}}</span></a>
+        {{range .Actions}}<a class="action{{if .UndoesWork}} undoes-work{{end}}" href="{{.Link}}" aria-label="{{.Label}}: {{.Hint}}" data-hint="{{.Hint}}">{{icon .Icon}}<span>{{cutName .Label}}</span></a>
         {{end}}
       </div>{{end}}
     </div>
@@ -66,12 +66,12 @@
 {{end}}
 
 {{define "switch"}}<div class="switch">
-  <span class="switch-label">{{.Label}}</span>
+  <span class="switch-label">{{cutName .Label}}</span>
   {{if gt (len .Choices) 1}}<details class="dropdown">
-    <summary>{{.Chosen}}</summary>
+    <summary>{{cutName .Chosen}}</summary>
     <ul>
-      {{range .Choices}}<li><a href="{{.Link}}"{{if .Chosen}} aria-current="true"{{end}}>{{.Label}}{{if .Note}} <span class="muted">· {{.Note}}</span>{{end}}</a></li>
+      {{range .Choices}}<li><a href="{{.Link}}"{{if .Chosen}} aria-current="true"{{end}}>{{cutName .Label}}{{if .Note}} <span class="muted">· {{.Note}}</span>{{end}}</a></li>
       {{end}}
     </ul>
-  </details>{{else}}<span class="switch-value">{{.Chosen}}</span>{{end}}
+  </details>{{else}}<span class="switch-value">{{cutName .Chosen}}</span>{{end}}
 </div>{{end}}

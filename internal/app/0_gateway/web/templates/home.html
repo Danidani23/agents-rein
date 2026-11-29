@@ -5,7 +5,7 @@
   {{if .LoggedOut}}
   <p>Every account on this machine is logged out. rein acts as one of them; log one in again to go on.</p>
   <ul class="logins">
-    {{range .LoggedOut}}<li><form method="post" action="/actions/login" class="inline"><input type="hidden" name="account" value="{{.Login}}"><button type="submit">Log in as {{.Login}}</button></form> <span class="muted">on {{.Host}} · {{.Reason}}</span></li>
+    {{range .LoggedOut}}<li><form method="post" action="/actions/login" class="inline"><input type="hidden" name="account" value="{{.Login}}"><button type="submit">Log in as {{cutName .Login}}</button></form> <span class="muted">on {{.Host}} · {{.Reason}}</span></li>
     {{end}}
   </ul>
   {{else}}

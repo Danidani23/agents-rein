@@ -94,10 +94,28 @@ type switchView struct {
 	Choices []choice
 }
 
+// The planned lengths of the values the pages show (D72): a longer value is
+// cut with an ellipsis and shown whole on hover.
+const (
+	nameLength        = 32
+	pathLength        = 48
+	descriptionLength = 64
+)
+
 // templateFunctions are what the templates call: switchOf builds a menu,
-// chosenOf names the entry of a menu shown now, icon draws an icon.
+// chosenOf names the entry of a menu shown now, icon draws an icon, and
+// cutName, cutPath and cutDescription show a value at its planned length.
 var templateFunctions = template.FuncMap{
 	"icon": iconOf,
+	"cutName": func(name string) template.HTML {
+		return cutEnd(name, nameLength)
+	},
+	"cutPath": func(path string) template.HTML {
+		return cutStart(path, pathLength)
+	},
+	"cutDescription": func(description string) template.HTML {
+		return cutEnd(description, descriptionLength)
+	},
 	"switchOf": func(label string, chosen string, choices []choice) switchView {
 		return switchView{Label: label, Chosen: chosen, Choices: choices}
 	},
@@ -109,6 +127,31 @@ var templateFunctions = template.FuncMap{
 		}
 		return ""
 	},
+}
+
+// cutEnd is text up to length characters, a longer one cut at its end with
+// an ellipsis and whole in its title, which shows on hover.
+func cutEnd(text string, length int) template.HTML {
+	characters := []rune(text)
+	if len(characters) <= length {
+		return template.HTML(template.HTMLEscapeString(text))
+	}
+	return cutWithTitle(text, string(characters[:length-1])+"…")
+}
+
+// cutStart is cutEnd cut at the start instead, for a path, whose end names
+// the folder or the file itself.
+func cutStart(text string, length int) template.HTML {
+	characters := []rune(text)
+	if len(characters) <= length {
+		return template.HTML(template.HTMLEscapeString(text))
+	}
+	return cutWithTitle(text, "…"+string(characters[len(characters)-length+1:]))
+}
+
+// cutWithTitle shows shown, the whole text in its title.
+func cutWithTitle(whole string, shown string) template.HTML {
+	return template.HTML(`<span class="cut" title="` + template.HTMLEscapeString(whole) + `">` + template.HTMLEscapeString(shown) + `</span>`)
 }
 
 // iconOf is the icon of that name from icons/, Lucide's (ISC licence,

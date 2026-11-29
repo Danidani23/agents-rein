@@ -10,15 +10,15 @@
   <h2>The project</h2>
   <dl class="facts">
     <dt>Name</dt>
-    <dd>{{.Name}}</dd>
+    <dd>{{cutName .Name}}</dd>
     <dt>Address</dt>
-    <dd><code>{{.Address}}</code></dd>
+    <dd><code>{{cutPath .Address}}</code></dd>
     <dt>Teams</dt>
-    <dd>{{range $index, $team := .Teams}}{{if $index}}, {{end}}{{$team}}{{else}}<span class="muted">none</span>{{end}}</dd>
+    <dd>{{range $index, $team := .Teams}}{{if $index}}, {{end}}{{cutName $team}}{{else}}<span class="muted">none</span>{{end}}</dd>
     <dt>Labels</dt>
-    <dd>{{range $index, $label := .Labels}}{{if $index}}, {{end}}<code>{{$label}}</code>{{else}}<span class="muted">none</span>{{end}}</dd>
+    <dd>{{range $index, $label := .Labels}}{{if $index}}, {{end}}<code>{{cutName $label}}</code>{{else}}<span class="muted">none</span>{{end}}</dd>
     <dt>On this machine</dt>
-    <dd>{{range $index, $clone := .Clones}}{{if $index}}, {{end}}<code>{{$clone.Folder}}</code>{{else}}<span class="muted">not cloned on this machine</span>{{end}}</dd>
+    <dd>{{range $index, $clone := .Clones}}{{if $index}}, {{end}}<code>{{cutPath $clone.Folder}}</code>{{else}}<span class="muted">not cloned on this machine</span>{{end}}</dd>
   </dl>
 </section>
 
@@ -35,12 +35,12 @@
           {{range .Kinds}}
           <li>
             <details open>
-              <summary>{{.Name}} <span class="muted">({{len .Settings}})</span></summary>
+              <summary>{{cutName .Name}} <span class="muted">({{len .Settings}})</span></summary>
               <ul class="settings">
                 {{range .Settings}}
                 <li>
-                  <div class="setting-head"><code>{{.ID}}</code> <span class="pill {{.Enforcement}}">{{.Enforcement}}</span></div>
-                  {{if .Description}}<div>{{.Description}}</div>{{end}}
+                  <div class="setting-head"><code>{{cutName .ID}}</code> <span class="pill {{.Enforcement}}">{{.Enforcement}}</span></div>
+                  {{if .Description}}<div>{{cutDescription .Description}}</div>{{end}}
                   {{if or .SelectedBy .LeftOutBy .Replaces}}<div class="why muted">{{if .SelectedBy}}<span>selected by {{.SelectedBy}}</span>{{end}}{{if .LeftOutBy}}<span>left out where {{.LeftOutBy}}</span>{{end}}{{if .Replaces}}<span>replaces {{range $index, $replaced := .Replaces}}{{if $index}}, {{end}}<code>{{$replaced}}</code>{{end}}</span>{{end}}</div>{{end}}
                 </li>
                 {{end}}
@@ -66,7 +66,7 @@
     <table>
       <thead><tr><th>Setting</th><th>Kind</th><th>Taken out by</th></tr></thead>
       <tbody>
-      {{range .Skipped}}<tr><td><code>{{.ID}}</code><div class="muted"><code>{{.Address}}</code></div></td><td>{{.Kind}}</td><td>the skip list of {{.By}}{{if .Exception}}<div class="muted">a required setting, through the exception <code>{{.Exception}}</code></div>{{end}}</td></tr>
+      {{range .Skipped}}<tr><td><code>{{cutName .ID}}</code><div class="muted"><code>{{cutPath .Address}}</code></div></td><td>{{.Kind}}</td><td>the skip list of {{.By}}{{if .Exception}}<div class="muted">a required setting, through the exception <code>{{.Exception}}</code></div>{{end}}</td></tr>
       {{end}}
       </tbody>
     </table>
@@ -78,7 +78,7 @@
 <section>
   <h2>Problems</h2>
   <ul class="problems">
-    {{range .Problems}}<li><code>{{.Address}}</code>: <span class="warning">{{.Message}}</span></li>
+    {{range .Problems}}<li><code>{{cutPath .Address}}</code>: <span class="warning">{{.Message}}</span></li>
     {{end}}
   </ul>
 </section>
@@ -88,7 +88,7 @@
 <section>
   <h2>Files sync wrote</h2>
   <div class="clone-head">
-    <p class="muted"><code>{{.Folder}}</code>{{if .LastSync}} · last sync {{.LastSync}}{{end}}</p>
+    <p class="muted"><code>{{cutPath .Folder}}</code>{{if .LastSync}} · last sync {{.LastSync}}{{end}}</p>
     <form method="post" action="/actions/auto-sync" class="inline">
       <input type="hidden" name="folder" value="{{.ClonePath}}">
       <input type="hidden" name="on" value="{{if .AutoSync}}off{{else}}on{{end}}">
@@ -112,7 +112,7 @@
     <table>
       <thead><tr><th>File</th><th>From</th><th>Written</th><th>Now</th></tr></thead>
       <tbody>
-      {{range .Files}}<tr><td><code>{{.Path}}</code></td><td>{{if .From}}<code>{{.From}}</code>{{else}}<span class="muted">rein</span>{{end}}</td><td class="nowrap">{{.Written}}</td><td class="nowrap{{if .Changed}} warning{{end}}">{{.State}}</td></tr>
+      {{range .Files}}<tr><td><code>{{cutPath .Path}}</code></td><td>{{if .From}}<code>{{.From}}</code>{{else}}<span class="muted">rein</span>{{end}}</td><td class="nowrap">{{.Written}}</td><td class="nowrap{{if .Changed}} warning{{end}}">{{.State}}</td></tr>
       {{end}}
       </tbody>
     </table>

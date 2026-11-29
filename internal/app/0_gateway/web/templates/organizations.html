@@ -3,13 +3,15 @@
 <section>
   <div class="table-scroll">
     <table>
-      <thead><tr><th>Organisation</th><th>Repository</th><th>Acts as</th><th>Projects</th><th>Cloned here</th><th></th></tr></thead>
+      <thead><tr><th>Organisation</th><th>Slug</th><th>Status</th><th>Repository</th><th>Acts as</th><th>Projects</th><th>Cloned here</th><th></th></tr></thead>
       <tbody>
       {{range .Organizations}}
       <tr>
-        <td><a href="{{.Page}}">{{.Name}}</a>{{if .Active}} <span class="pill">active</span>{{end}}<div class="muted"><code>{{.Slug}}</code></div>{{if .Problem}}<div class="warning">{{.Problem}}</div>{{end}}</td>
-        <td>{{if .Link}}<a href="{{.Link}}" target="_blank" rel="noopener noreferrer" data-open-link>{{.Repository}}</a>{{else}}<code>{{.Repository}}</code>{{end}}</td>
-        <td>{{.Login}}</td>
+        <td><a href="{{.Page}}">{{cutName .Name}}</a>{{if .Problem}}<div class="warning">{{.Problem}}</div>{{end}}</td>
+        <td><code>{{cutName .Slug}}</code></td>
+        <td>{{if .Active}}<span class="pill">active</span>{{else}}<span class="muted">connected</span>{{end}}</td>
+        <td>{{if .Link}}<a href="{{.Link}}" target="_blank" rel="noopener noreferrer" data-open-link>{{cutPath .Repository}}</a>{{else}}<code>{{cutPath .Repository}}</code>{{end}}</td>
+        <td>{{cutName .Login}}</td>
         <td>{{.Projects}}</td>
         <td>{{.ClonesHere}}</td>
         <td class="nowrap">{{if not .Active}}<a class="button secondary" href="/actions/org-use?slug={{.Slug}}">Use</a> {{end}}<a class="button secondary" href="/actions/org-disconnect?slug={{.Slug}}">Disconnect</a></td>

@@ -7,10 +7,10 @@
       <tbody>
       {{range .Accounts}}
       <tr>
-        <td>{{.Login}}</td>
+        <td>{{cutName .Login}}</td>
         <td>{{.Host}}</td>
         <td>{{if .LoggedIn}}logged in{{else}}<span class="warning">logged out</span> <span class="muted">· {{.Reason}}</span>{{end}}</td>
-        <td>{{if .Organizations}}{{.Organizations}}{{else}}<span class="muted">no organisation</span>{{end}}</td>
+        <td>{{if .Organizations}}{{cutDescription .Organizations}}{{else}}<span class="muted">no organisation</span>{{end}}</td>
         <td class="nowrap">
           {{if .LoggedIn}}<a href="/actions/logout?login={{.Login}}" class="muted">Log out</a>{{else}}<form method="post" action="/actions/login" class="inline"><input type="hidden" name="account" value="{{.Login}}"><button type="submit" class="secondary">Log in</button></form>{{end}}
           · <a href="/actions/account-remove?login={{.Login}}" class="muted">Remove</a>

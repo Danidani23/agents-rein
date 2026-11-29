@@ -5,7 +5,7 @@
     <table>
       <thead><tr><th>What</th><th>Account</th><th>About</th><th></th><th>Since</th></tr></thead>
       <tbody>
-      {{range .Notifications}}<tr><td class="nowrap warning">{{.Kind}}</td><td>{{if .Account}}{{.Account}}{{else}}<span class="muted">this machine</span>{{end}}</td><td><code>{{.Subject}}</code></td><td>{{if .Link}}<a href="{{.Link}}">{{.Detail}}</a>{{else}}{{.Detail}}{{end}}</td><td class="nowrap">{{.Since}}</td></tr>
+      {{range .Notifications}}<tr><td class="nowrap warning">{{.Kind}}</td><td>{{if .Account}}{{cutName .Account}}{{else}}<span class="muted">this machine</span>{{end}}</td><td><code>{{cutPath .Subject}}</code></td><td>{{if .Link}}<a href="{{.Link}}">{{.Detail}}</a>{{else}}{{.Detail}}{{end}}</td><td class="nowrap">{{.Since}}</td></tr>
       {{end}}
       </tbody>
     </table>

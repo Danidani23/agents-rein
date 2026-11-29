@@ -562,6 +562,17 @@ committed instead of gitignored (D4).
   needs you. A long name ends in an ellipsis and shows whole on hover; Connect is named by
   the repository alone. Turned down: the entry set apart below a line and labelled as an
   action (Q86 b); leaving it (Q86 c). P7.10.
+- ✅ **D72 — A slug and a status are columns of their own, and every value has a planned
+  length.** Decided 2026-11-19 by the user (O1, O2, answering Q87), after the Organisations
+  page showed `dani` twice, its name over its slug, and a repository ran past the table. A
+  table gives the slug and the status (active, or connected) columns of their own, so each
+  reads as a value; the organisation's page does so for its teams and projects. Every value a
+  page shows has a planned length, 32 characters for a name, a slug, an account, a team, a
+  project or a label, 48 for a folder, a file, an address or a repository, 64 for a
+  description; a longer one is cut with an ellipsis, a path at its start so its own folder or
+  file stays in view, and shown whole on hover. A message, such as a warning, a step or an
+  outcome, stays whole. A repository shows its owner and name, its host left to the link.
+  P7.11.
 - ✅ **D46 — The page offers every command a person runs, through one pattern.** Decided
   2026-10-27 by the user (Q14 R1, Q15, Q16 G2). Each command becomes a form asking what the
   CLI asks, a preview of what will change, a confirmation, its steps as they run with a
@@ -2759,7 +2770,7 @@ at login, checked by you in the app.
   committed; an upgrade from v1.3.0's release tried in a scratch home, the organisations,
   clones, ledger and snapshots v1.3.0 wrote found again by this build in the encrypted store;
   then `task rein:release` (you), GitHub's check green on that commit. Its notes say the app
-  is not part of it (P6.5). Since D70 and D71, P7.9 and P7.10 come before the release too.
+  is not part of it (P6.5). Since D70 to D72, P7.9 to P7.11 come before the release too.
 - ✅ **P7.9 — The login's code as a step of its own, and the spinner.** [EXECUTED] Added
   2026-11-18 (D70). The login's progress carries the code and until when it holds as fields
   of their own; the page keys that detail as the step "enter this code on GitHub", drawn on
@@ -2787,6 +2798,16 @@ at login, checked by you in the app.
   the run's own page, a menu without the action after a sync, the connect run's name.
   Checked by you on 2026-11-28 (V4): the bar on another page while an action runs, gone
   once it ended, a menu of pages only, and Connect's run named by its repository.
+- ✅ **P7.11 — Slugs and statuses as columns, every value at its planned length.**
+  [EXECUTED] Added 2026-11-19 (D72). The templates call `cutName`, `cutPath` and
+  `cutDescription`, which leave a value at its planned length whole and escaped and cut a
+  longer one in a `span` whose title holds it whole; only text is cut, never a link, a form
+  value or a title. Organisations gets the columns Slug and Status, the organisation's page a
+  Status fact and Slug and Description columns for its teams and projects. Checked here: the
+  three cuts and their escaping, a long repository on the Organisations page, the new
+  columns. Checked by you on 2026-11-28 (V5): Slug and Status as columns of their own, the
+  repository as its owner and name, the organisation's page's facts and columns, and a long
+  folder cut at its start with the whole path on hover.
 
 ## Open points
 

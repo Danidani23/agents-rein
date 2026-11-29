@@ -5,6 +5,8 @@ import (
 	"net/url"
 	"strings"
 	"testing"
+
+	"github.com/Danidani23/agents-rein/internal/app/1_orchestration"
 )
 
 func TestTheOrganizationsPage(t *testing.T) {
@@ -13,18 +15,31 @@ func TestTheOrganizationsPage(t *testing.T) {
 		client, root := signIn(t, page)
 		_, body := get(t, client, root+"organizations")
 		containsAll(t, body, `<a href="/organizations" aria-current="page">Organisations</a>`, `<a class="action" href="/actions/org-create"`, "lucide-plus", `<a class="action" href="/actions/org-connect"`, "lucide-link",
-			`<a href="/organizations/dani">Dani</a> <span class="pill">active</span>`, "github.com/Danidani23/dani-agents", "<td>Danidani23</td>\n        <td>2</td>\n        <td>1</td>", `href="/actions/org-disconnect?slug=dani"`)
+			// the slug and the status are values of their own, the repository its owner and name (D72)
+			"<td><a href=\"/organizations/dani\">Dani</a></td>\n        <td><code>dani</code></td>\n        <td><span class=\"pill\">active</span></td>",
+			`data-open-link>Danidani23/dani-agents</a>`, "<td>Danidani23</td>\n        <td>2</td>\n        <td>1</td>", `href="/actions/org-disconnect?slug=dani"`)
 		// the active one is not offered to be made active
 		containsNone(t, body, `href="/actions/org-use?slug=dani"`)
 		// another account's filter leaves it out
 		_, body = get(t, client, root+"organizations?account=Other")
 		containsAll(t, body, "No organisation connected for Other.")
 	})
+	t.Run("a long repository is cut at its start, whole on hover", func(t *testing.T) {
+		page, orchestrator := serveProjects(t, "Danidani23")
+		_, err := orchestrator.CreateOrganization(orchestration.CreateOrganizationRequest{Name: "Acme", Owner: "Danidani23", RepositoryName: "acme-agent-settings-for-every-team-and-every-project", Private: true})
+		if err != nil {
+			t.Fatalf("second organisation: %v", err)
+		}
+		client, root := signIn(t, page)
+		_, body := get(t, client, root+"organizations")
+		repository := "Danidani23/acme-agent-settings-for-every-team-and-every-project"
+		containsAll(t, body, `<span class="cut" title="`+repository+`">…`+repository[len(repository)-pathLength+1:]+"</span>")
+	})
 	t.Run("an organisation's page shows its teams, projects and labels", func(t *testing.T) {
 		page, _ := serveProjects(t, "Danidani23")
 		client, root := signIn(t, page)
 		_, body := get(t, client, root+"organizations/dani")
-		containsAll(t, body, "<h1>Dani</h1>", `<a class="action undoes-work" href="/actions/org-disconnect?slug=dani"`, "1 of its 2 projects", "<code>web</code></div>", "<code>blog</code>, <code>shop</code>",
+		containsAll(t, body, "<h1>Dani</h1>", `<a class="action undoes-work" href="/actions/org-disconnect?slug=dani"`, "1 of its 2 projects", "<td>Web</td><td><code>web</code></td>", "<code>blog</code>, <code>shop</code>",
 			`<a href="/projects?org=dani&amp;project=shop">Shop</a>`, "cloned here", "<code>language</code>")
 		containsNone(t, body, `href="/actions/org-use?slug=dani"`)
 		response, body := get(t, client, root+"organizations/nowhere")

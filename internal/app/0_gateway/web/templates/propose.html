@@ -2,7 +2,7 @@
 {{if not .Problem}}
 <section>
   <h2>Candidates</h2>
-  <p class="lead">Distilled {{.DistilledAt}}, waiting in <code>{{.Folder}}</code>. Choose whether each candidate goes and to which level, and resolve each conflict; its text, its labels and its enforcement stay yours to edit in its file there.</p>
+  <p class="lead">Distilled {{.DistilledAt}}, waiting in <code>{{cutPath .Folder}}</code>. Choose whether each candidate goes and to which level, and resolve each conflict; its text, its labels and its enforcement stay yours to edit in its file there.</p>
   {{if .Saved}}<p class="muted">The choices are saved in the proposal's files.</p>{{end}}
   <form method="post" action="/actions/propose-choices" class="confirm">
     <input type="hidden" name="proposal" value="{{.Proposal}}">
@@ -12,7 +12,7 @@
         <thead><tr><th>Candidate</th><th>Goes</th><th>Level</th></tr></thead>
         <tbody>
         {{range .Candidates}}<tr>
-          <td><input type="hidden" name="candidate-{{.Index}}" value="{{.Name}}"><code>{{.Name}}</code>{{if .Compared}} <span class="muted">· {{.Compared}}</span>{{end}}
+          <td><input type="hidden" name="candidate-{{.Index}}" value="{{.Name}}"><code>{{cutName .Name}}</code>{{if .Compared}} <span class="muted">· {{.Compared}}</span>{{end}}
             {{if .Distiller}}<div class="muted">distiller: {{.Distiller}}</div>{{end}}
             {{range .Notes}}<div class="muted">note: {{.}}</div>{{end}}
             {{if .Conflict}}<div class="warning">{{.Conflict}}</div>{{end}}</td>

@@ -3,8 +3,8 @@
 {{if .Questions}}
   {{range .Questions}}
   <article class="confirmation">
-    <h2><code>{{.Command}}</code></h2>
-    <p class="lead">From {{.Caller}} in <code>{{.Folder}}</code>, waiting since {{.Since.Format "15:04:05"}}.</p>
+    <h2><code>{{cutDescription .Command}}</code></h2>
+    <p class="lead">From {{cutName .Caller}} in <code>{{cutPath .Folder}}</code>, waiting since {{.Since.Format "15:04:05"}}.</p>
     {{range .Summary}}<p>{{.}}</p>
     {{end}}
     <form method="post" action="/confirmations/answer" class="confirm">

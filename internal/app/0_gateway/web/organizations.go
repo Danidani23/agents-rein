@@ -64,7 +64,12 @@ type organizationRow struct {
 // is, without pulling.
 func organizationRowOf(orchestrator orchestration.Orchestrator, report orchestration.StatusReport, organization machine.OrganizationRef) organizationRow {
 	repository := strings.TrimSuffix(strings.TrimPrefix(organization.Remote, "https://"), ".git")
-	row := organizationRow{Slug: organization.Slug, Name: organization.Slug, Active: organization.Slug == report.Active, Repository: repository, Login: orchestration.ActingAccount(organization, report.Accounts), Page: "/organizations/" + url.PathEscape(organization.Slug)}
+	// the owner and the name, the host left to the link and its hover (D72)
+	shown := repository
+	if strings.HasPrefix(organization.Remote, "https://") {
+		_, shown, _ = strings.Cut(repository, "/")
+	}
+	row := organizationRow{Slug: organization.Slug, Name: organization.Slug, Active: organization.Slug == report.Active, Repository: shown, Login: orchestration.ActingAccount(organization, report.Accounts), Page: "/organizations/" + url.PathEscape(organization.Slug)}
 	if strings.HasPrefix(organization.Remote, "https://") {
 		row.Link = "https://" + repository
 	}

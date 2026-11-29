@@ -6,7 +6,7 @@
     <table>
       <thead><tr><th>What</th><th>Where</th><th></th><th>Since</th></tr></thead>
       <tbody>
-      {{range .Findings}}<tr><td class="nowrap warning">{{.Kind}}</td><td><code>{{.Subject}}</code></td><td>{{if .Link}}<a href="{{.Link}}">{{.Detail}}</a>{{else}}{{.Detail}}{{end}}</td><td class="nowrap">{{.Since}}</td></tr>
+      {{range .Findings}}<tr><td class="nowrap warning">{{.Kind}}</td><td><code>{{cutPath .Subject}}</code></td><td>{{if .Link}}<a href="{{.Link}}">{{.Detail}}</a>{{else}}{{.Detail}}{{end}}</td><td class="nowrap">{{.Since}}</td></tr>
       {{end}}
       </tbody>
     </table>
@@ -23,27 +23,27 @@
   <h2>Accounts, organisations and agents</h2>
   <dl class="facts">
     <dt>Accounts</dt>
-    <dd>{{range $index, $account := .Accounts}}{{if $index}}, {{end}}{{$account.Login}}{{if not $account.LoggedIn}} <span class="warning">logged out</span>{{end}}{{else}}<span class="muted">none</span>{{end}}
+    <dd>{{range $index, $account := .Accounts}}{{if $index}}, {{end}}{{cutName $account.Login}}{{if not $account.LoggedIn}} <span class="warning">logged out</span>{{end}}{{else}}<span class="muted">none</span>{{end}}
       <a href="{{.AccountsLink}}" class="muted">on Accounts</a></dd>
     <dt>Organisations</dt>
-    <dd>{{range $index, $organization := .Organizations}}{{if $index}}, {{end}}{{$organization}}{{else}}<span class="muted">none connected</span>{{end}}
+    <dd>{{range $index, $organization := .Organizations}}{{if $index}}, {{end}}{{cutName $organization}}{{else}}<span class="muted">none connected</span>{{end}}
       <a href="{{.OrganizationsLink}}" class="muted">on Organisations</a></dd>
     <dt>Agents</dt>
-    <dd>{{range $index, $agent := .Agents}}{{if $index}}, {{end}}{{$agent}}{{else}}<span class="muted">none found; this build writes for claude-code</span>{{end}}
+    <dd>{{range $index, $agent := .Agents}}{{if $index}}, {{end}}{{cutName $agent}}{{else}}<span class="muted">none found; this build writes for claude-code</span>{{end}}
       <a href="{{.AgentsLink}}" class="muted">on Agents</a></dd>
     <dt>rein's home</dt>
-    <dd><code>{{.Home}}</code></dd>
+    <dd><code>{{cutPath .Home}}</code></dd>
     <dt>In your agent's home</dt>
     <dd>{{.PlacedFiles}} {{if eq .PlacedFiles 1}}file{{else}}files{{end}} placed by rein</dd>
     <dt>Providers' keys</dt>
-    <dd>{{range $index, $key := .Keys}}{{if $index}}, {{end}}<code>{{$key}}</code> <a href="/actions/key-remove?name={{$key}}" class="muted">remove</a>{{else}}<span class="muted">none in your keychain; <code>rein key set</code> keeps one, from standard input, never through a page</span>{{end}}</dd>
+    <dd>{{range $index, $key := .Keys}}{{if $index}}, {{end}}<code>{{cutName $key}}</code> <a href="/actions/key-remove?name={{$key}}" class="muted">remove</a>{{else}}<span class="muted">none in your keychain; <code>rein key set</code> keeps one, from standard input, never through a page</span>{{end}}</dd>
   </dl>
   {{if .MissingPlacements}}
   <div class="table-scroll">
     <table>
       <thead><tr><th>Missing</th><th>Pointed at</th></tr></thead>
       <tbody>
-      {{range .MissingPlacements}}<tr><td><code>{{.Path}}</code></td><td><code>{{.Target}}</code></td></tr>{{end}}
+      {{range .MissingPlacements}}<tr><td><code>{{cutPath .Path}}</code></td><td><code>{{cutPath .Target}}</code></td></tr>{{end}}
       </tbody>
     </table>
   </div>
@@ -60,9 +60,9 @@
       <tbody>
       {{range .Projects}}
       <tr>
-        <td><a href="{{.Link}}">{{.Project}}</a></td>
-        <td>{{.Organization}}</td>
-        <td><code>{{.Folder}}</code></td>
+        <td><a href="{{.Link}}">{{cutName .Project}}</a></td>
+        <td>{{cutName .Organization}}</td>
+        <td><code>{{cutPath .Folder}}</code></td>
         <td>
           {{if eq .SyncedFiles 0}}<span class="muted">never synced</span>{{else}}<span class="nowrap">{{.SyncedFiles}} {{if eq .SyncedFiles 1}}file{{else}}files{{end}}</span>{{if .LastSync}} <span class="muted nowrap">· {{.LastSync}}</span>{{end}}{{end}}
           {{if .EditedByHand}}<div class="warning">{{.EditedByHand}} edited by hand</div>{{end}}
@@ -86,7 +86,7 @@
     <table>
       <thead><tr><th>Level</th><th>Candidates</th><th>Distilled</th><th>Folder</th></tr></thead>
       <tbody>
-      {{range .Pending}}<tr><td>{{.Level}}</td><td>{{.Candidates}}</td><td>{{.DistilledAt}}</td><td><code>{{.Folder}}</code></td></tr>{{end}}
+      {{range .Pending}}<tr><td>{{.Level}}</td><td>{{.Candidates}}</td><td>{{.DistilledAt}}</td><td><code>{{cutPath .Folder}}</code></td></tr>{{end}}
       </tbody>
     </table>
   </div>
@@ -101,7 +101,7 @@
     <table>
       <thead><tr><th>Hash</th><th>Origin</th><th>Path</th></tr></thead>
       <tbody>
-      {{range .Imports}}<tr><td><code>{{.Hash}}</code></td><td>{{.Origin}}</td><td><code>{{.Path}}</code></td></tr>{{end}}
+      {{range .Imports}}<tr><td><code>{{.Hash}}</code></td><td>{{.Origin}}</td><td><code>{{cutPath .Path}}</code></td></tr>{{end}}
       </tbody>
     </table>
   </div>

@@ -80,3 +80,31 @@ func TestEachPageHasItsActionBar(t *testing.T) {
 		t.Errorf("the Notifications page's action bar should hold its title alone, got %q", bar)
 	}
 }
+
+func TestValuesAreCutAtTheirPlannedLength(t *testing.T) {
+	t.Run("a value no longer than its planned length stays whole, escaped", func(t *testing.T) {
+		if shown := cutEnd("a<b", nameLength); shown != "a&lt;b" {
+			t.Fatalf("shown %q", shown)
+		}
+	})
+	t.Run("a longer name is cut at its end and whole on hover", func(t *testing.T) {
+		name := "an organisation with a name far too long for a table"
+		expected := `<span class="cut" title="` + name + `">` + string([]rune(name)[:nameLength-1]) + "…</span>"
+		if shown := cutEnd(name, nameLength); string(shown) != expected {
+			t.Fatalf("shown %q, expected %q", shown, expected)
+		}
+	})
+	t.Run("a longer path is cut at its start, so its own folder stays in view", func(t *testing.T) {
+		path := "/Users/dani/GitHub/dani/clients/acme/projects/agents-rein-settings"
+		shown := string(cutStart(path, pathLength))
+		if !strings.HasSuffix(shown, "…"+path[len(path)-pathLength+1:]+"</span>") || !strings.Contains(shown, `title="`+path+`"`) {
+			t.Fatalf("shown %q", shown)
+		}
+	})
+	t.Run("the title escapes what it holds", func(t *testing.T) {
+		shown := string(cutEnd(`a "quoted" <name> that runs on and on past its length`, nameLength))
+		if !strings.Contains(shown, `title="a &#34;quoted&#34; &lt;name&gt; that runs on and on past its length"`) {
+			t.Fatalf("shown %q", shown)
+		}
+	})
+}
