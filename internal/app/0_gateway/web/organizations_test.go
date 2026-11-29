@@ -54,6 +54,9 @@ func TestTheOrganizationsPage(t *testing.T) {
 		}
 		body = runAction(t, page, client, root, "actions/org-connect", url.Values{"remote": {"https://github.com/Danidani23/dani-agents.git"}})
 		containsAll(t, body, "refused:", "already connected")
+		// the action is named by its repository, never by its address, which overflowed the menu
+		containsAll(t, body, "<h1>Connect dani-agents</h1>")
+		containsNone(t, body, "Connect https://")
 	})
 	t.Run("use and disconnect run from their previews", func(t *testing.T) {
 		page, _ := serveProjects(t, "Danidani23")

@@ -554,6 +554,14 @@ committed instead of gitignored (D4).
   running step shows a spinner in place of its dots. `rein login` in a terminal keeps its line
   with the code. Turned down: a box above the steps (Q85 a chose the step); the spinner on the
   login alone (Q83 b). It goes into v2.0.0 (Q84 a). P7.9.
+- ✅ **D71 — The menu holds pages only; a running action shows as a bar.** Decided 2026-11-19
+  by the user (Q86 a), after the menu's entry for the last action read as a second login
+  beside Accounts and, named by a repository's address, ran past the menu. While an action
+  runs, every page but its own shows a slim bar under the top bar, its name, "is running" and
+  a link to its steps; once it has ended the bar is gone, and Notifications keeps what still
+  needs you. A long name ends in an ellipsis and shows whole on hover; Connect is named by
+  the repository alone. Turned down: the entry set apart below a line and labelled as an
+  action (Q86 b); leaving it (Q86 c). P7.10.
 - ✅ **D46 — The page offers every command a person runs, through one pattern.** Decided
   2026-10-27 by the user (Q14 R1, Q15, Q16 G2). Each command becomes a form asking what the
   CLI asks, a preview of what will change, a confirmation, its steps as they run with a
@@ -2751,7 +2759,7 @@ at login, checked by you in the app.
   committed; an upgrade from v1.3.0's release tried in a scratch home, the organisations,
   clones, ledger and snapshots v1.3.0 wrote found again by this build in the encrypted store;
   then `task rein:release` (you), GitHub's check green on that commit. Its notes say the app
-  is not part of it (P6.5). Since D70, P7.9 is a seventh item before the release.
+  is not part of it (P6.5). Since D70 and D71, P7.9 and P7.10 come before the release too.
 - ✅ **P7.9 — The login's code as a step of its own, and the spinner.** [EXECUTED] Added
   2026-11-18 (D70). The login's progress carries the code and until when it holds as fields
   of their own; the page keys that detail as the step "enter this code on GitHub", drawn on
@@ -2768,6 +2776,17 @@ at login, checked by you in the app.
   step loses its dots as well. Checked here: the code's step while the approval waits, with
   nothing before it leading to GitHub, the code alone once the login ended, and the live
   event the script reads.
+  Checked by you 2026-11-18 (V3): the code as its own step with Copy and Open GitHub, the
+  spinner, and the code alone once the login ended.
+- ✅ **P7.10 — The running action in a bar; the menu pages only.** [EXECUTED] Added
+  2026-11-19 (D71). The layout's menu loses the run's entry; a bar above the action bar shows
+  the run while it runs, on every page but `/run`, its name cut with an ellipsis and whole in
+  its title, with the spinner of D70. Connect's run is named `Connect <repository>`, its
+  address's last part without `.git`, where it named the address (a test first, which failed
+  as reported). Checked here: the bar while a login waits and gone once it ended, none on
+  the run's own page, a menu without the action after a sync, the connect run's name.
+  Checked by you on 2026-11-28 (V4): the bar on another page while an action runs, gone
+  once it ended, a menu of pages only, and Connect's run named by its repository.
 
 ## Open points
 

@@ -3,6 +3,7 @@ package web
 import (
 	"encoding/json"
 	"errors"
+	"net/http"
 	"net/url"
 	"strings"
 	"testing"
@@ -38,6 +39,26 @@ func TestTheStepsAsThePageReceivesThem(t *testing.T) {
 		if running.Kind != "running" || running.Text != "waiting for your approval on GitHub" {
 			t.Fatalf("running %+v", running)
 		}
+	})
+}
+
+func TestARunningActionShowsAsABar(t *testing.T) {
+	t.Run("while it runs, every other page shows it in a bar leading to its steps", func(t *testing.T) {
+		handler := windowWithApprovalWaiting(t)
+		runPageWith(t, handler, `class="code-value"`)
+		containsAll(t, visit(handler, http.MethodGet, "/", nil).Body.String(), `<div class="running-bar" role="status"><span class="running-name" title="Add account">Add account</span> is running · <a href="/run">show its steps</a></div>`)
+		containsNone(t, visit(handler, http.MethodGet, "/run", nil).Body.String(), `class="running-bar"`)
+		visit(handler, http.MethodPost, "/run/cancel", url.Values{})
+		runPageWith(t, handler, `class="headline`)
+		containsNone(t, visit(handler, http.MethodGet, "/", nil).Body.String(), `class="running-bar"`)
+	})
+	t.Run("the menu holds pages only, never the action that ran", func(t *testing.T) {
+		page, orchestrator := serveProjects(t, "Danidani23")
+		client, root := signIn(t, page)
+		runAction(t, page, client, root, "actions/sync", url.Values{"folder": {cloneOf(t, orchestrator)}})
+		_, body := get(t, client, root+"projects")
+		menu, _, _ := strings.Cut(body, "</nav>")
+		containsNone(t, menu, `href="/run"`, "Sync shop")
 	})
 }
 

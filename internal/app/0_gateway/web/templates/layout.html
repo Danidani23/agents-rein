@@ -41,11 +41,11 @@
     <span class="inactive" aria-disabled="true" title="Log in on Home first">Accounts</span>
     <span class="inactive" aria-disabled="true" title="Log in on Home first">Agents</span>
     {{end}}
-    {{if .RunName}}<a href="/run" class="run-link"{{if eq .Current "run"}} aria-current="page"{{end}}>{{if .RunActive}}<span class="dot" aria-label="running"></span>{{end}}{{.RunName}}</a>{{end}}
     {{if .InWindow}}<a href="/confirmations"{{if eq .Current "confirmations"}} aria-current="page"{{end}}>{{if .Waiting}}<span class="dot" aria-label="waiting"></span>{{end}}Confirmations{{if .Waiting}} ({{.Waiting}}){{end}}</a>{{end}}
     <span class="version">{{.Version}}</span>
   </nav>
   <div class="page">
+    {{if and .RunActive (ne .Current "run")}}<div class="running-bar" role="status"><span class="running-name" title="{{.RunName}}">{{.RunName}}</span> is running · <a href="/run">show its steps</a></div>{{end}}
     <div class="action-bar">
       <h1>{{.Title}}</h1>
       {{if .Actions}}<div class="actions" role="toolbar" aria-label="What can be done on this page">

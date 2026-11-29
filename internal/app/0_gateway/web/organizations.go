@@ -4,6 +4,7 @@ import (
 	"html/template"
 	"net/http"
 	"net/url"
+	"path"
 	"slices"
 	"strings"
 
@@ -357,7 +358,8 @@ func orgConnectAction(orchestrator orchestration.Orchestrator, version string, a
 		case remote == "":
 			problem, status = "name the repository to connect", http.StatusBadRequest
 		}
-		begin(writer, request, actions, problem, status, "Connect "+remote, func(current *run) (done outcome, err error) {
+		// named by the repository alone, since its address would run past the page's bar
+		begin(writer, request, actions, problem, status, "Connect "+strings.TrimSuffix(path.Base(remote), ".git"), func(current *run) (done outcome, err error) {
 			acting := orchestrator
 			acting.Progress = current.record
 			release, err := lockFor(current, acting, "rein org connect "+remote, "")

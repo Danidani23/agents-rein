@@ -51,7 +51,8 @@ type frame struct {
 	// not have.
 	Problem string
 	// RunName is the action running now or run last, RunActive whether it
-	// still runs; the menu leads to it.
+	// still runs; while it does, a bar on every other page leads to it, and
+	// the menu holds pages only (D71).
 	RunName   string
 	RunActive bool
 	// InWindow is set in the app's window, Waiting the questions there.

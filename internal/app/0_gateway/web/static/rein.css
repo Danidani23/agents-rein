@@ -669,8 +669,10 @@ button.secondary,
   color: var(--muted);
 }
 
-/* a running step turns, in place of the terminal's dots (D70) */
-.steps li.running::before {
+/* a running step turns, in place of the terminal's dots (D70), and so
+   does the bar of a running action (D71) */
+.steps li.running::before,
+.running-bar::before {
   content: "";
   display: inline-block;
   width: 9px;
@@ -690,9 +692,40 @@ button.secondary,
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .steps li.running::before {
+  .steps li.running::before,
+  .running-bar::before {
     animation: none;
   }
+}
+
+/* the action running, on every page but its own, in place of a menu
+   entry (D71); a long name ends in an ellipsis and shows whole on hover */
+.running-bar {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  padding: 7px 32px;
+  border-bottom: 1px solid var(--border);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.running-bar::before {
+  flex: none;
+}
+
+.running-name {
+  min-width: 0;
+  margin-right: 4px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 600;
+}
+
+.running-bar a {
+  margin-left: 4px;
 }
 
 /* the code a login asks for, a step of its own: large, with Copy and Open
@@ -750,12 +783,6 @@ button.secondary,
 .next {
   margin: 12px 0 0;
   font-weight: 600;
-}
-
-.run-link {
-  display: flex;
-  align-items: center;
-  gap: 8px;
 }
 
 .dot {
@@ -924,6 +951,10 @@ section > p.muted {
 
   .action-bar {
     padding: 10px 16px;
+  }
+
+  .running-bar {
+    padding: 7px 16px;
   }
 
   main {

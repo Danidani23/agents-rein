@@ -213,14 +213,7 @@ func TestLoginAndLogoutFromThePage(t *testing.T) {
 		}
 	})
 	t.Run("while the approval waits, the code is a step of its own with Copy and Open GitHub; once ended, the code alone", func(t *testing.T) {
-		home := t.TempDir()
-		approvalWaits := &fake.Host{Login: "Danidani23", Pending: 1 << 30}
-		services := orchestration.NewServices(home, approvalWaits, &fake.Repository{}, fake.NewState(), fake.NewDocuments(), []ports.Agent{&fake.Agent{Present: true, HomePath: t.TempDir()}}, &fake.Judge{Unavailable: "no judge"}, &fake.Lock{}, &fake.Keychain{}, &fake.Releases{Latest_: ports.Release{Version: "v0.1.0"}}, "v0.1.0", filepath.Join(home, "bin", "rein"))
-		handler, err := Window(orchestration.New(services), "v0.1.0", Interrupt{}, WindowParts{})
-		if err != nil {
-			t.Fatalf("window: %v", err)
-		}
-		visit(handler, http.MethodPost, "/actions/account-add", url.Values{"host": {"github"}})
+		handler := windowWithApprovalWaiting(t)
 		body := runPageWith(t, handler, `class="code-value"`)
 		containsAll(t, body, `<li class="done" data-key="asking GitHub for a code">`, `<li class="code" data-key="enter this code on GitHub"><span class="text">enter this code on GitHub</span>`,
 			`<code class="code-value">ABCD-1234</code><button type="button" class="secondary" data-copy="ABCD-1234">Copy</button><a class="button" href="https://github.com/login/device" target="_blank" rel="noopener" data-open-link>Open GitHub</a>`,
@@ -373,4 +366,19 @@ func runPageWith(t *testing.T, handler http.Handler, text string) string {
 		}
 		time.Sleep(10 * time.Millisecond)
 	}
+}
+
+// windowWithApprovalWaiting is the window of a machine without an account
+// whose Add account runs until it is cancelled, GitHub never approving.
+func windowWithApprovalWaiting(t *testing.T) http.Handler {
+	t.Helper()
+	home := t.TempDir()
+	approvalWaits := &fake.Host{Login: "Danidani23", Pending: 1 << 30}
+	services := orchestration.NewServices(home, approvalWaits, &fake.Repository{}, fake.NewState(), fake.NewDocuments(), []ports.Agent{&fake.Agent{Present: true, HomePath: t.TempDir()}}, &fake.Judge{Unavailable: "no judge"}, &fake.Lock{}, &fake.Keychain{}, &fake.Releases{Latest_: ports.Release{Version: "v0.1.0"}}, "v0.1.0", filepath.Join(home, "bin", "rein"))
+	handler, err := Window(orchestration.New(services), "v0.1.0", Interrupt{}, WindowParts{})
+	if err != nil {
+		t.Fatalf("window: %v", err)
+	}
+	visit(handler, http.MethodPost, "/actions/account-add", url.Values{"host": {"github"}})
+	return handler
 }
