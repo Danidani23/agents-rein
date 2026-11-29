@@ -439,3 +439,83 @@ func AgentState(agent orchestration.AgentStatus) string {
 	}
 	return "not installed, planned"
 }
+
+// Connected is what a connect did, org connect's and org create's.
+func Connected(result orchestration.ConnectResult) []string {
+	lines := []string{fmt.Sprintf("connected %s (%s) at %s", result.Slug, result.Name, result.OrgClonePath)}
+	if result.BecameActive {
+		lines = append(lines, "active organisation: "+result.Slug)
+	}
+	for _, snapshotPath := range result.SnapshotPaths {
+		lines = append(lines, "snapshot of an agent's local settings, kept in rein's store on this machine: "+filepath.Base(snapshotPath))
+	}
+	return lines
+}
+
+// OrganizationCreated is what org create did on the host, a main left
+// unprotected a warning, then what the connect did.
+func OrganizationCreated(result orchestration.CreateResult, host string) []Line {
+	visibility := "private"
+	if !result.Private {
+		visibility = "public"
+	}
+	lines := []Line{{Text: fmt.Sprintf("created %s/%s (%s) at %s", result.Owner, result.RepositoryName, visibility, result.Remote)}}
+	if result.Adopted {
+		lines = []Line{{Text: fmt.Sprintf("adopted the empty repository %s/%s at %s", result.Owner, result.RepositoryName, result.Remote)}}
+	}
+	if result.ProtectionRefused != "" {
+		lines = append(lines, Line{Text: fmt.Sprintf("warning: main is not protected; %s said: %s", HostName(host), result.ProtectionRefused), Warning: true})
+	} else {
+		lines = append(lines, Line{Text: "protected main: pull requests with a code-owner review"})
+	}
+	for _, line := range Connected(result.Connected) {
+		lines = append(lines, Line{Text: line})
+	}
+	return lines
+}
+
+// Disconnect is what disconnecting an organisation will do on this
+// machine, before it is asked.
+func Disconnect(plan orchestration.DisconnectPlan) []string {
+	lines := []string{fmt.Sprintf("This will disconnect %s on this machine: forget it, remove its clone at %s and forget %d project registrations.", plan.Organization.Slug, plan.OrgClonePath, len(plan.ProjectClones))}
+	if len(plan.ProjectClones) > 0 {
+		lines = append(lines, "These project clones keep their generated files until rein reset project runs in them:")
+		for _, clonePath := range plan.ProjectClones {
+			lines = append(lines, "  "+clonePath)
+		}
+	}
+	return lines
+}
+
+// Disconnected is what a disconnect did, and which organisation is active
+// after it.
+func Disconnected(slug string, result orchestration.DisconnectResult) []string {
+	lines := []string{fmt.Sprintf("disconnected %s: removed the clone at %s and %d project registrations", slug, result.OrgClonePath, result.RemovedProjectClones)}
+	if result.ActiveAfter == "" {
+		return append(lines, "no active organisation")
+	}
+	return append(lines, "active organisation: "+result.ActiveAfter)
+}
+
+// CreateOrganizationIntro is what org create makes, before it asks.
+func CreateOrganizationIntro(host string) string {
+	return "org create makes a new org repository on " + HostName(host) + " for an organisation's agent settings: " +
+		"the repository, a first commit with the organisation record, the seeded label registry and " +
+		"CODEOWNERS, protection of main so changes come through reviewed pull requests, and the " +
+		"connection of this machine to it. Connecting takes a snapshot of your agents' local settings " +
+		"into rein's store on this machine, as the record of what was there before rein; nothing " +
+		"of them goes to " + HostName(host) + "."
+}
+
+// CreateOrganizationExplanation is what stands behind org create's question.
+const CreateOrganizationExplanation = "The repository is created under the owner you chose, with you as its code owner, and this " +
+	"machine connects to it. Nothing is placed into any agent yet; that is sync. Rein never deletes " +
+	"a repository: if a step fails, the empty repository stays and running org create again adopts it."
+
+// UseOrganization is what making an organisation the active one does.
+func UseOrganization(slug string) string {
+	return "This will make " + slug + " the active organisation: the one commands without a project go to, such as rein init for a new project. A project already initialised stays bound to its own organisation."
+}
+
+// ConnectOrganization is what connecting an organisation does.
+const ConnectOrganization = "rein clones the organisation's repository, checks that it holds exactly one organisation record, keeps the clone under ~/.rein/orgs/ and adds the organisation to this machine; the first one connected becomes the active one. Connecting takes a snapshot of your agents' local settings into rein's store on this machine, as the record of what was there before rein."

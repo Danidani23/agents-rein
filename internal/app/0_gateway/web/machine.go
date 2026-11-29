@@ -65,10 +65,12 @@ type machineView struct {
 	Home              string
 	PlacedFiles       int
 	MissingPlacements []machine.Placement
-	Organizations     []organizationRow
-	Projects          []projectRow
-	Pending           []pendingRow
-	Imports           []importRow
+	// Organizations are the connected ones' slugs, which the Organisations
+	// page lists (D67).
+	Organizations []string
+	Projects      []projectRow
+	Pending       []pendingRow
+	Imports       []importRow
 	// CheckedAt is when the check last ran, Findings what it found.
 	CheckedAt string
 	Findings  []findingRow
@@ -83,16 +85,6 @@ type findingRow struct {
 	Detail  string
 	Since   string
 	Link    string
-}
-
-// organizationRow is one connected organisation; Link is its repository on
-// the web, "" for a remote that is not a web address.
-type organizationRow struct {
-	Slug       string
-	Active     bool
-	Repository string
-	Link       string
-	Login      string
 }
 
 // projectRow is one project clone with the drift of what sync wrote and
@@ -148,12 +140,7 @@ func machineViewOf(report orchestration.StatusReport, shown frame) machineView {
 	slugByID := map[string]string{}
 	for _, organization := range report.Organizations {
 		slugByID[organization.ID] = organization.Slug
-		repository := strings.TrimSuffix(strings.TrimPrefix(organization.Remote, "https://"), ".git")
-		link := ""
-		if strings.HasPrefix(organization.Remote, "https://") {
-			link = "https://" + repository
-		}
-		view.Organizations = append(view.Organizations, organizationRow{Slug: organization.Slug, Active: organization.Slug == report.Active, Repository: repository, Link: link, Login: organization.Login})
+		view.Organizations = append(view.Organizations, organization.Slug)
 	}
 	for _, clone := range report.Clones {
 		organization, connected := slugByID[clone.Organization]

@@ -1,0 +1,70 @@
+{{define "content"}}
+{{if .Organization.Slug}}
+<section>
+  <h2>The organisation</h2>
+  <dl class="facts">
+    <dt>Slug</dt>
+    <dd><code>{{.Organization.Slug}}</code>{{if .Organization.Active}} <span class="pill">active</span>{{end}}</dd>
+    <dt>Repository</dt>
+    <dd>{{if .Organization.Link}}<a href="{{.Organization.Link}}" target="_blank" rel="noopener noreferrer" data-open-link>{{.Organization.Repository}}</a>{{else}}<code>{{.Organization.Repository}}</code>{{end}}</dd>
+    <dt>Acts as</dt>
+    <dd>{{.Organization.Login}}</dd>
+    <dt>Cloned here</dt>
+    <dd>{{.Organization.ClonesHere}} of its {{.Organization.Projects}} {{if eq .Organization.Projects 1}}project{{else}}projects{{end}}</dd>
+  </dl>
+</section>
+
+{{if not .Problem}}
+<section>
+  <h2>Teams</h2>
+  {{if .Teams}}
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th>Team</th><th>Projects</th></tr></thead>
+      <tbody>
+      {{range .Teams}}<tr><td>{{.Name}}<div class="muted"><code>{{.Slug}}</code></div>{{if .Description}}<div class="muted">{{.Description}}</div>{{end}}</td><td>{{range $index, $project := .Projects}}{{if $index}}, {{end}}<code>{{$project}}</code>{{else}}<span class="muted">none</span>{{end}}</td></tr>
+      {{end}}
+      </tbody>
+    </table>
+  </div>
+  {{else}}
+  <p class="empty">No team yet. <code>rein team create</code> adds one.</p>
+  {{end}}
+</section>
+
+<section>
+  <h2>Projects</h2>
+  {{if .Projects}}
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th>Project</th><th>Teams</th><th>Labels</th><th>Here</th></tr></thead>
+      <tbody>
+      {{range .Projects}}<tr><td><a href="{{.Page}}">{{.Name}}</a><div class="muted"><code>{{.Slug}}</code></div></td><td>{{range $index, $team := .Teams}}{{if $index}}, {{end}}<code>{{$team}}</code>{{end}}</td><td>{{range $index, $label := .Labels}}{{if $index}}, {{end}}<code>{{$label}}</code>{{else}}<span class="muted">none</span>{{end}}</td><td>{{if .ClonedHere}}cloned here{{else}}<span class="muted">not cloned here</span>{{end}}</td></tr>
+      {{end}}
+      </tbody>
+    </table>
+  </div>
+  {{else}}
+  <p class="empty">No project yet. <code>rein project create</code> adds one.</p>
+  {{end}}
+</section>
+
+<section>
+  <h2>Labels</h2>
+  {{if .Labels}}
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th>Category</th><th>Values</th><th>A project carries</th></tr></thead>
+      <tbody>
+      {{range .Labels}}<tr><td><code>{{.Category}}</code></td><td>{{range $index, $value := .Values}}{{if $index}}, {{end}}<code>{{$value.Value}}</code>{{end}}</td><td>{{if .Multiple}}several values{{else}}one value{{end}}{{if .Required}}, required{{end}}</td></tr>
+      {{end}}
+      </tbody>
+    </table>
+  </div>
+  {{else}}
+  <p class="empty">No label category yet. <code>rein label add</code> adds one.</p>
+  {{end}}
+</section>
+{{end}}
+{{end}}
+{{end}}

@@ -3,6 +3,7 @@ package cli
 import (
 	"fmt"
 
+	"github.com/Danidani23/agents-rein/internal/app/0_gateway/wording"
 	"github.com/Danidani23/agents-rein/internal/app/1_orchestration"
 	"github.com/Danidani23/agents-rein/internal/app/2_services/machine"
 	"github.com/Danidani23/agents-rein/internal/app/2_services/refusal"
@@ -155,11 +156,8 @@ func newOrgDisconnectCommand(environment *commandEnvironment) *cobra.Command {
 			if err != nil {
 				return err
 			}
-			fmt.Fprintf(environment.out, "disconnected %s: removed the clone at %s and %d project registrations\n", slug, result.OrgClonePath, result.RemovedProjectClones)
-			if result.ActiveAfter == "" {
-				fmt.Fprintf(environment.out, "no active organisation\n")
-			} else {
-				fmt.Fprintf(environment.out, "active organisation: %s\n", result.ActiveAfter)
+			for _, line := range wording.Disconnected(slug, result) {
+				fmt.Fprintln(environment.out, line)
 			}
 			return nil
 		},
@@ -205,26 +203,13 @@ func runOrgDestroy(environment *commandEnvironment, arguments []string, yes bool
 	if err != nil {
 		return err
 	}
-	organization, orgClonePath, err := orchestrator.Organizations.Lookup(slug)
+	plan, err := orchestrator.PlanDisconnect(slug)
 	if err != nil {
 		return err
 	}
-	projectClones, err := orchestrator.Organizations.ProjectClones()
-	if err != nil {
-		return err
-	}
-	var registered []string
-	for _, projectClone := range projectClones {
-		if projectClone.Organization == organization.ID {
-			registered = append(registered, projectClone.ClonePath)
-		}
-	}
-	fmt.Fprintf(environment.out, "This will disconnect %s on this machine: forget it, remove its clone at %s and forget %d project registrations.\n", slug, orgClonePath, len(registered))
-	if len(registered) > 0 {
-		fmt.Fprintf(environment.out, "These project clones keep their generated files until rein reset project runs in them:\n")
-		for _, clonePath := range registered {
-			fmt.Fprintf(environment.out, "  %s\n", clonePath)
-		}
+	organization := plan.Organization
+	for _, line := range wording.Disconnect(plan) {
+		fmt.Fprintln(environment.out, line)
 	}
 	fmt.Fprintf(environment.out, "%s; rein never deletes a repository. The steps to delete it by hand follow.\n", repositoryPhrase(organization.Host, organization.Owner, organization.Repository, organization.Remote)+" stays")
 	if !yes {
@@ -243,11 +228,8 @@ func runOrgDestroy(environment *commandEnvironment, arguments []string, yes bool
 	if err != nil {
 		return err
 	}
-	fmt.Fprintf(environment.out, "disconnected %s: removed the clone at %s and %d project registrations\n", slug, result.OrgClonePath, result.RemovedProjectClones)
-	if result.ActiveAfter == "" {
-		fmt.Fprintf(environment.out, "no active organisation\n")
-	} else {
-		fmt.Fprintf(environment.out, "active organisation: %s\n", result.ActiveAfter)
+	for _, line := range wording.Disconnected(slug, result) {
+		fmt.Fprintln(environment.out, line)
 	}
 	printDeletionSteps(environment, orchestrator, organization)
 	return nil

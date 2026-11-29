@@ -1,0 +1,28 @@
+{{define "content"}}
+{{if not .LoggedIn}}
+<p class="notice">Not logged in. Add your account on <a href="{{.AccountsLink}}">Accounts</a>; it opens GitHub's device flow.</p>
+{{else if .Organizations}}
+<section>
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th>Organisation</th><th>Repository</th><th>Acts as</th><th>Projects</th><th>Cloned here</th><th></th></tr></thead>
+      <tbody>
+      {{range .Organizations}}
+      <tr>
+        <td><a href="{{.Page}}">{{.Name}}</a>{{if .Active}} <span class="pill">active</span>{{end}}<div class="muted"><code>{{.Slug}}</code></div>{{if .Problem}}<div class="warning">{{.Problem}}</div>{{end}}</td>
+        <td>{{if .Link}}<a href="{{.Link}}" target="_blank" rel="noopener noreferrer" data-open-link>{{.Repository}}</a>{{else}}<code>{{.Repository}}</code>{{end}}</td>
+        <td>{{.Login}}</td>
+        <td>{{.Projects}}</td>
+        <td>{{.ClonesHere}}</td>
+        <td class="nowrap">{{if not .Active}}<a class="button secondary" href="/actions/org-use?slug={{.Slug}}">Use</a> {{end}}<a class="button secondary" href="/actions/org-disconnect?slug={{.Slug}}">Disconnect</a></td>
+      </tr>
+      {{end}}
+      </tbody>
+    </table>
+  </div>
+  <p class="muted">The active organisation is where commands without a project go, such as <code>rein init</code> for a new project; a project already initialised stays bound to its own.</p>
+</section>
+{{else}}
+<p class="empty">No organisation connected{{if .ChosenAccount}} for {{.ChosenAccount}}{{end}}. Create one, or connect one whose repository exists.</p>
+{{end}}
+{{end}}

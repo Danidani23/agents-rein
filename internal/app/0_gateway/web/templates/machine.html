@@ -24,13 +24,17 @@
 </section>
 
 <section>
-  <h2>Accounts and agents</h2>
+  <h2>Accounts, organisations and agents</h2>
   <dl class="facts">
     <dt>Accounts</dt>
     <dd>{{range $index, $account := .Accounts}}{{if $index}}, {{end}}{{$account.Login}}{{if not $account.LoggedIn}} <span class="warning">logged out</span>{{end}}{{else}}<span class="muted">none</span>{{end}}
       <a href="{{.AccountsLink}}" class="muted">on Accounts</a></dd>
+    <dt>Organisations</dt>
+    <dd>{{range $index, $organization := .Organizations}}{{if $index}}, {{end}}{{$organization}}{{else}}<span class="muted">none connected</span>{{end}}
+      <a href="{{.OrganizationsLink}}" class="muted">on Organisations</a></dd>
     <dt>Agents</dt>
-    <dd>{{range $index, $agent := .Agents}}{{if $index}}, {{end}}{{$agent}}{{else}}<span class="muted">none found; this build writes for claude-code</span>{{end}}</dd>
+    <dd>{{range $index, $agent := .Agents}}{{if $index}}, {{end}}{{$agent}}{{else}}<span class="muted">none found; this build writes for claude-code</span>{{end}}
+      <a href="{{.AgentsLink}}" class="muted">on Agents</a></dd>
     <dt>rein's home</dt>
     <dd><code>{{.Home}}</code></dd>
     <dt>In your agent's home</dt>
@@ -48,28 +52,6 @@
     </table>
   </div>
   <p class="muted"><code>rein reset machine</code> removes the dangling links.</p>
-  {{end}}
-</section>
-
-<section>
-  <h2>Organisations</h2>
-  {{if .Organizations}}
-  <div class="table-scroll">
-    <table>
-      <thead><tr><th>Organisation</th><th>Repository</th><th>Acts as</th></tr></thead>
-      <tbody>
-      {{range .Organizations}}
-      <tr>
-        <td>{{.Slug}}{{if .Active}}<span class="pill">active</span>{{end}}</td>
-        <td>{{if .Link}}<a href="{{.Link}}" target="_blank" rel="noopener noreferrer">{{.Repository}}</a>{{else}}<code>{{.Repository}}</code>{{end}}</td>
-        <td>{{.Login}}</td>
-      </tr>
-      {{end}}
-      </tbody>
-    </table>
-  </div>
-  {{else}}
-  <p class="empty">None connected. <code>rein org create</code> creates one, <code>rein org connect &lt;remote&gt;</code> connects one that exists.</p>
   {{end}}
 </section>
 

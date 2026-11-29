@@ -2259,13 +2259,40 @@ between P4.3 and P4.6 (Q21 a). P4.9, split from P4.3, follows P4.3 directly.
     the projects it reaches lit (`resolve.Reaches`);
   - the pending proposals (`PendingProposals`);
   - a declarations folder linted, as `rein lint` does.
-- 🟢 **P4.7 — The Organisation page.** [PENDING] Added 2026-10-27 (D46). Through the pattern of
+- ✅ **P4.7 — The Organisation page.** [EXECUTED] Added 2026-10-27 (D46). Through the pattern of
   P4.3: `org create`, `connect`, `use`, `disconnect` and `destroy`; `team create`, `list` and
   `edit`; `project create`, `list` and `edit`; `label list`, `add`, `remove` and `set`.
   Reshaped 2026-10-30 by D67 (Q63 a): an Organisations entry in the menu with the list under
   the account filter, Create and Connect in its action bar, Use and Disconnect on each row, and
   a page per organisation for its teams, projects and labels; the Organisations table leaves
   This machine. Next after P7.6.
+
+  Built 2026-10-30, accepted by you on 2026-11-28 (V1.4: the Organisations list and an
+  organisation's own page). Organisations sits after This machine
+  in the menu: a row per connected organisation under the account filter, its name leading to
+  its page, its repository, the account it acts with, its projects and the clones of them
+  here, with Use, offered for one not active, and Disconnect. Its action bar holds Create and
+  Connect. An organisation's page holds what the row says, its teams with their projects, its
+  projects with their teams, labels and whether each is cloned here, leading to its Projects
+  page, and its label registry, read from its clone as it is; its action bar holds Use and
+  Disconnect. Create asks what `rein org create` asks on a terminal, the account when several
+  are logged in, the name, the owner with the ones GitHub knows offered, the repository, the
+  visibility and the description, each left empty taking the CLI's default
+  (`CreateOrganizationRequest.WithDefaults`, which the CLI now uses too); Connect asks for the
+  repository and the account. Each runs its workflow under the machine lock; Disconnect's
+  preview is the plan `rein org destroy` prints (`PlanDisconnect`, a query the CLI now uses
+  too). Every sentence both sides show moved into `wording`: `Connected`,
+  `OrganizationCreated`, `Disconnect`, `Disconnected`, `CreateOrganizationIntro` and
+  `CreateOrganizationExplanation`; the page's own are `UseOrganization` and
+  `ConnectOrganization`. This machine names the organisations in one line leading to the
+  page. The action form gained text fields and menus (`formInput`). Deviations: Create's form
+  is its confirmation, its answers on the page as they go, where the CLI repeats them in a
+  summary before it asks; `destroy`, and changing teams, projects and labels from the page,
+  are P4.10. Checked here: the gate and the window's tests over the fakes.
+- 🟢 **P4.10 — Changes on an organisation's page.** [PENDING] Split from P4.7 on 2026-10-30.
+  Through the pattern of P4.3, on the organisation's page: `team create` and `edit`, `project
+  create` and `edit`, `label add`, `remove` and `set`, and `org destroy`, which disconnects and
+  then shows the steps to delete the repository by hand.
 - ✅ **P4.8 — The machine's actions on This machine.** [EXECUTED] Added 2026-10-27 (D46, Q14
   R1). `login`, its device flow's code shown on the page, and `logout`; `update`, which then
   asks for `rein ui` to be restarted, since it replaces the program serving the page;
@@ -2635,7 +2662,8 @@ at login, checked by you in the app.
   adapter looks up `claude`; main sets it on the services for each caller. The query `Agents`
   marks the ones with an adapter whose format rein compiles as supported and lists them first;
   `wording.AgentState` says where each stands for both sides. The Agents page sits after
-  Accounts in the menu. The logos are Simple Icons 16.35.0's, `fill="currentColor"` added, in
+  Accounts in the menu, one line per agent in a table, its logo and name a pill, the text
+  about the list in a tile of its own (asked 2026-10-30). The logos are Simple Icons 16.35.0's, `fill="currentColor"` added, in
   `icons/agents/` with a notice of each one's source and licence; Codex shows Lucide's
   terminal. Deviations: Cursor's CLI is `agent`, a name another program may also have, which
   would show Cursor as installed; a Cursor editor without its CLI shows as not installed.
@@ -3353,3 +3381,6 @@ writes is read from the next session on, not in the same one.
 - (2026-10-30) D66 and D67 decided (Q63 a, Q67 a, Q68 a, Q69 a). P7.6 built, waiting for your
   check in the app: the Agents page and `rein agent list`. `task rein:check` green. P4.7
   reshaped as the Organisations page, next.
+- (2026-10-30) P7.6's page made one line per agent, its text in a tile of its own, as you
+  asked. P4.7 built as the Organisations page, waiting for your check in the app; its changes
+  of teams, projects and labels, and destroy, split into P4.10. `task rein:check` green.

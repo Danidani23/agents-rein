@@ -29,6 +29,7 @@ type previewView struct {
 	ItemsHeading string
 	Items        []string
 	Hidden       []formField
+	Inputs       []formInput
 	Options      []formOption
 	Choices      []formChoice
 	Confirm      string
@@ -40,6 +41,19 @@ type previewView struct {
 type formField struct {
 	Name  string
 	Value string
+}
+
+// formInput is a question the CLI asks on a terminal that the developer
+// answers in the form: a menu of Options when it has them, else a line of
+// text with Suggestions to pick from; Value is what it starts with, Note
+// what is taken when it is left empty.
+type formInput struct {
+	Name        string
+	Label       string
+	Value       string
+	Note        string
+	Options     []string
+	Suggestions []string
 }
 
 // formOption is a box for one of the CLI's flags.

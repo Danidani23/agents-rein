@@ -37,6 +37,27 @@ type CreateResult struct {
 
 const firstCommitMessage = "organisation record, label registry and code owners (rein org create)"
 
+// WithDefaults fills what the person left empty at org create, from the
+// CLI or the page: the owner is the account that acts, the repository
+// <slug>-agent-settings, the description "Agent settings of <name>". A name
+// without a letter or a digit gives no slug and is refused.
+func (request CreateOrganizationRequest) WithDefaults() (CreateOrganizationRequest, error) {
+	slug := scaffold.SlugOf(request.Name)
+	if slug == "" {
+		return request, refusal.New("the name must contain at least one letter or digit")
+	}
+	if request.Description == "" {
+		request.Description = "Agent settings of " + request.Name
+	}
+	if request.Owner == "" {
+		request.Owner = request.Login
+	}
+	if request.RepositoryName == "" {
+		request.RepositoryName = slug + "-agent-settings"
+	}
+	return request, nil
+}
+
 // CreateOrganization creates the org repository on the host with the
 // login's token, or adopts an empty one of that name, scaffolds its first
 // content, publishes it, protects main as far as the host allows, and

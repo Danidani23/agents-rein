@@ -2,11 +2,11 @@ package cli
 
 import (
 	"fmt"
-	"path/filepath"
 	"strings"
 
 	"github.com/spf13/cobra"
 
+	"github.com/Danidani23/agents-rein/internal/app/0_gateway/wording"
 	"github.com/Danidani23/agents-rein/internal/app/1_orchestration"
 	"github.com/Danidani23/agents-rein/internal/app/2_services/refusal"
 	"github.com/Danidani23/agents-rein/internal/app/2_services/scaffold"
@@ -64,19 +64,6 @@ func newOrgCreateCommand(environment *commandEnvironment) *cobra.Command {
 	return command
 }
 
-func orgCreateIntro(host string) string {
-	return "org create makes a new org repository on " + hostLabels[host] + " for an organisation's agent settings: " +
-		"the repository, a first commit with the organisation record, the seeded label registry and " +
-		"CODEOWNERS, protection of main so changes come through reviewed pull requests, and the " +
-		"connection of this machine to it. Connecting takes a snapshot of your agents' local settings " +
-		"into rein's store on this machine, as the record of what was there before rein; nothing " +
-		"of them goes to " + hostLabels[host] + "."
-}
-
-const orgCreateConfirmExplanation = "The repository is created under the owner you chose, with you as its code owner, and this " +
-	"machine connects to it. Nothing is placed into any agent yet; that is sync. Rein never deletes " +
-	"a repository: if a step fails, the empty repository stays and running org create again adopts it."
-
 func runOrgCreate(environment *commandEnvironment, answers orgCreateAnswers) error {
 	orchestrator, release, err := environment.orchestrateLocked()
 	if err != nil {
@@ -93,7 +80,7 @@ func runOrgCreate(environment *commandEnvironment, answers orgCreateAnswers) err
 		if err != nil {
 			return refusal.New(err.Error())
 		}
-		prompter.Intro(orgCreateIntro(answers.host))
+		prompter.Intro(wording.CreateOrganizationIntro(answers.host))
 	}
 	if answers.host == "" {
 		answers.host = "github"
@@ -155,7 +142,7 @@ func runOrgCreate(environment *commandEnvironment, answers orgCreateAnswers) err
 		if answers.yes {
 			break
 		}
-		decision, err := prompter.ConfirmOrEdit("Continue?", orgCreateConfirmExplanation)
+		decision, err := prompter.ConfirmOrEdit("Continue?", wording.CreateOrganizationExplanation)
 		if err != nil {
 			return refusal.New(err.Error())
 		}
@@ -172,17 +159,13 @@ func runOrgCreate(environment *commandEnvironment, answers orgCreateAnswers) err
 	if err != nil {
 		return err
 	}
-	if result.Adopted {
-		fmt.Fprintf(environment.out, "adopted the empty repository %s/%s at %s\n", result.Owner, result.RepositoryName, result.Remote)
-	} else {
-		fmt.Fprintf(environment.out, "created %s/%s (%s) at %s\n", result.Owner, result.RepositoryName, visibility, result.Remote)
+	for _, line := range wording.OrganizationCreated(result, answers.host) {
+		if line.Warning {
+			fmt.Fprintf(environment.errOut, "%s\n", environment.style().Yellow(line.Text))
+			continue
+		}
+		fmt.Fprintln(environment.out, line.Text)
 	}
-	if result.ProtectionRefused != "" {
-		fmt.Fprintf(environment.errOut, "%s\n", environment.style().Yellow(fmt.Sprintf("warning: main is not protected; %s said: %s", hostLabels[answers.host], result.ProtectionRefused)))
-	} else {
-		fmt.Fprintf(environment.out, "protected main: pull requests with a code-owner review\n")
-	}
-	printConnected(environment, result.Connected)
 	return nil
 }
 
@@ -351,10 +334,6 @@ func firstOf(previous string, fallback string) string {
 // orgCreateRequest turns the answers into the workflow's request, or says
 // what is wrong with them.
 func orgCreateRequest(identity ports.Identity, answers orgCreateAnswers) (request orchestration.CreateOrganizationRequest, reason string) {
-	slug := scaffold.SlugOf(answers.name)
-	if slug == "" {
-		return request, "the name must contain at least one letter or digit"
-	}
 	switch answers.visibility {
 	case "", "private":
 		request.Private = true
@@ -367,16 +346,11 @@ func orgCreateRequest(identity ports.Identity, answers orgCreateAnswers) (reques
 	request.Login = identity.Login
 	request.Name = answers.name
 	request.Description = answers.description
-	if request.Description == "" {
-		request.Description = "Agent settings of " + answers.name
-	}
 	request.Owner = answers.owner
-	if request.Owner == "" {
-		request.Owner = identity.Login
-	}
 	request.RepositoryName = answers.repositoryName
-	if request.RepositoryName == "" {
-		request.RepositoryName = slug + "-agent-settings"
+	request, err := request.WithDefaults()
+	if err != nil {
+		return request, err.Error()
 	}
 	return request, ""
 }
@@ -384,11 +358,7 @@ func orgCreateRequest(identity ports.Identity, answers orgCreateAnswers) (reques
 // printConnected prints what a connect did; org connect and org create
 // share it.
 func printConnected(environment *commandEnvironment, result orchestration.ConnectResult) {
-	fmt.Fprintf(environment.out, "connected %s (%s) at %s\n", result.Slug, result.Name, result.OrgClonePath)
-	if result.BecameActive {
-		fmt.Fprintf(environment.out, "active organisation: %s\n", result.Slug)
-	}
-	for _, snapshotPath := range result.SnapshotPaths {
-		fmt.Fprintf(environment.out, "snapshot of an agent's local settings, kept in rein's store on this machine: %s\n", filepath.Base(snapshotPath))
+	for _, line := range wording.Connected(result) {
+		fmt.Fprintln(environment.out, line)
 	}
 }

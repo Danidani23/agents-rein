@@ -26,6 +26,7 @@
 <div class="shell">
   <nav class="menu" aria-label="Pages">
     <a href="{{.MachineLink}}"{{if eq .Current "machine"}} aria-current="page"{{end}}>This machine</a>
+    <a href="{{.OrganizationsLink}}"{{if eq .Current "organizations"}} aria-current="page"{{end}}>Organisations</a>
     <a href="{{.ProjectsLink}}"{{if eq .Current "projects"}} aria-current="page"{{end}}>Projects</a>
     <a href="{{.NotificationsLink}}"{{if eq .Current "notifications"}} aria-current="page"{{end}}>Notifications{{if .Notifications}} <span class="count" aria-label="{{.Notifications}} need you">{{.Notifications}}</span>{{end}}</a>
     <a href="{{.AccountsLink}}"{{if eq .Current "accounts"}} aria-current="page"{{end}}>Accounts</a>

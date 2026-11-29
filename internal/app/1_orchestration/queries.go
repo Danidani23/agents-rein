@@ -819,6 +819,35 @@ func (orchestrator Orchestrator) PendingProposals(directory string) ([]PendingPr
 	return listed, nil
 }
 
+// DisconnectPlan is what disconnecting an organisation does on this
+// machine: its clone goes, and the projects registered for it, whose clones
+// keep what sync wrote until rein reset project runs in each.
+type DisconnectPlan struct {
+	Organization  machine.OrganizationRef
+	OrgClonePath  string
+	ProjectClones []string
+}
+
+// PlanDisconnect says what DisconnectOrganization would do with the
+// organisation of that slug. It changes nothing.
+func (orchestrator Orchestrator) PlanDisconnect(slug string) (DisconnectPlan, error) {
+	organization, orgClonePath, err := orchestrator.Organizations.Lookup(slug)
+	if err != nil {
+		return DisconnectPlan{}, err
+	}
+	projectClones, err := orchestrator.Organizations.ProjectClones()
+	if err != nil {
+		return DisconnectPlan{}, err
+	}
+	plan := DisconnectPlan{Organization: organization, OrgClonePath: orgClonePath}
+	for _, projectClone := range projectClones {
+		if projectClone.Organization == organization.ID {
+			plan.ProjectClones = append(plan.ProjectClones, projectClone.ClonePath)
+		}
+	}
+	return plan, nil
+}
+
 // AgentStatus is one coding agent rein knows of, and whether rein writes
 // its settings: it has an adapter whose format rein compiles.
 type AgentStatus struct {

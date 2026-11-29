@@ -378,7 +378,7 @@ func TestTheMachinePageShowsWhatStatusReports(t *testing.T) {
 	if response.StatusCode != http.StatusOK || !strings.HasPrefix(response.Header.Get("Content-Type"), "text/html") {
 		t.Fatalf("status %d type %q", response.StatusCode, response.Header.Get("Content-Type"))
 	}
-	for _, expected := range []string{"v0.1.0", "Danidani23", "dani", "github.com/Danidani23/dani-agents", "shop", "never synced", `href="/static/rein.css"`} {
+	for _, expected := range []string{"v0.1.0", "Danidani23", "dani", `<a href="/organizations" class="muted">on Organisations</a>`, "shop", "never synced", `href="/static/rein.css"`} {
 		if !strings.Contains(body, expected) {
 			t.Errorf("the page lacks %q", expected)
 		}

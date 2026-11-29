@@ -187,6 +187,14 @@ func routesOf(orchestrator orchestration.Orchestrator, version string, interrupt
 	if err != nil {
 		return nil, nil, err
 	}
+	organizationsTemplate, err := template.New("layout.html").Funcs(templateFunctions).ParseFS(assets, "templates/layout.html", "templates/organizations.html")
+	if err != nil {
+		return nil, nil, err
+	}
+	organizationTemplate, err := template.New("layout.html").Funcs(templateFunctions).ParseFS(assets, "templates/layout.html", "templates/organization.html")
+	if err != nil {
+		return nil, nil, err
+	}
 	routes := http.NewServeMux()
 	routes.Handle("GET /static/", http.FileServerFS(assets))
 	actions := &runner{interrupt: interrupt, confirmations: confirmations}
@@ -202,6 +210,16 @@ func routesOf(orchestrator orchestration.Orchestrator, version string, interrupt
 	routes.Handle("GET /projects", projectsPage(orchestrator, version, actions, projectsTemplate))
 	routes.Handle("GET /accounts", accountsPage(orchestrator, version, actions, accountsTemplate))
 	routes.Handle("GET /agents", agentsPage(orchestrator, version, actions, agentsTemplate))
+	routes.Handle("GET /organizations", organizationsPage(orchestrator, version, actions, organizationsTemplate))
+	routes.Handle("GET /organizations/{slug}", organizationPage(orchestrator, version, actions, organizationTemplate))
+	routes.Handle("GET /actions/org-use", orgUsePreview(orchestrator, version, actions, actionTemplate))
+	routes.Handle("POST /actions/org-use", orgUseAction(orchestrator, version, actions, actionTemplate))
+	routes.Handle("GET /actions/org-create", orgCreatePreview(orchestrator, version, actions, actionTemplate))
+	routes.Handle("POST /actions/org-create", orgCreateAction(orchestrator, version, actions, actionTemplate))
+	routes.Handle("GET /actions/org-connect", orgConnectPreview(orchestrator, version, actions, actionTemplate))
+	routes.Handle("POST /actions/org-connect", orgConnectAction(orchestrator, version, actions, actionTemplate))
+	routes.Handle("GET /actions/org-disconnect", orgDisconnectPreview(orchestrator, version, actions, actionTemplate))
+	routes.Handle("POST /actions/org-disconnect", orgDisconnectAction(orchestrator, version, actions, actionTemplate))
 	routes.Handle("GET /notifications", notificationsPage(orchestrator, version, actions, notificationsTemplate))
 	routes.Handle("GET /actions/account-add", accountAddPreview(orchestrator, version, actions, actionTemplate))
 	routes.Handle("POST /actions/account-add", accountAddAction(orchestrator, version, actions, actionTemplate))

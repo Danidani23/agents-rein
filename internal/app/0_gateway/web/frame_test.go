@@ -50,7 +50,7 @@ func TestTheNotificationsAndTheAccountFilter(t *testing.T) {
 	})
 	t.Run("This machine shows one account's organisations and projects", func(t *testing.T) {
 		_, body := get(t, client, root+"?account=Second")
-		containsAll(t, body, "None connected.")
+		containsAll(t, body, `<span class="muted">none connected</span>`)
 		containsNone(t, body, "<td>dani</td>")
 		_, body = get(t, client, root+"?account=Danidani23")
 		containsAll(t, body, `<a href="/projects?account=Danidani23&amp;org=dani&amp;project=shop">shop</a>`)
