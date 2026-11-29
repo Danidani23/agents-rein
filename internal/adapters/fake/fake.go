@@ -221,6 +221,8 @@ type Repository struct {
 	// clone folder; a folder not named answers "same".
 	RemoteHeads map[string]string
 	Heads       map[string]string
+	// Ignored are the paths IgnoredPaths answers inside a repository.
+	Ignored []string
 }
 
 // RemoteHead is the commit RemoteHeads names for directory.
@@ -388,6 +390,15 @@ func (repository *Repository) RootCommits(directory string) ([]string, error) {
 		return nil, errors.New("fatal: your current branch 'main' does not have any commits yet")
 	}
 	return commits, nil
+}
+
+// IgnoredPaths are Ignored, for a directory inside a repository.
+func (repository *Repository) IgnoredPaths(directory string) ([]string, error) {
+	_, err := repository.Root(directory)
+	if err != nil {
+		return nil, err
+	}
+	return repository.Ignored, nil
 }
 
 // TrackedPaths reads the tracked marker and keeps what lies under the paths.

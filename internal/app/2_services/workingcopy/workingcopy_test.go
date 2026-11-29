@@ -99,6 +99,23 @@ func TestTrackedFiles(t *testing.T) {
 	}
 }
 
+func TestIgnored(t *testing.T) {
+	t.Run("inside a repository, what it ignores", func(t *testing.T) {
+		root := t.TempDir()
+		_ = fake.NewProjectClone(root, []string{rootCommit}, []string{"main.go"})
+		ignored, err := Service{Repository: &fake.Repository{Ignored: []string{".tmp/"}}}.Ignored(root)
+		if err != nil || strings.Join(ignored, ",") != ".tmp/" {
+			t.Fatalf("ignored %v err %v", ignored, err)
+		}
+	})
+	t.Run("outside a repository, nothing, so the folder counts whole", func(t *testing.T) {
+		ignored, err := Service{Repository: &fake.Repository{Ignored: []string{".tmp/"}}}.Ignored(t.TempDir())
+		if err != nil || len(ignored) != 0 {
+			t.Fatalf("ignored %v err %v", ignored, err)
+		}
+	})
+}
+
 func TestTrackedMarkdown(t *testing.T) {
 	root := t.TempDir()
 	_ = fake.NewProjectClone(root, []string{rootCommit}, []string{"README.md", "docs/deploy.md", "main.go", "docs/notes.txt"})

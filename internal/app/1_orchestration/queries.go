@@ -11,6 +11,7 @@ import (
 
 	"github.com/Danidani23/agents-rein/internal/app/2_services/address"
 	"github.com/Danidani23/agents-rein/internal/app/2_services/distill"
+	"github.com/Danidani23/agents-rein/internal/app/2_services/lint"
 	"github.com/Danidani23/agents-rein/internal/app/2_services/proposal"
 
 	"github.com/Danidani23/agents-rein/internal/app/2_services/declaration"
@@ -973,6 +974,18 @@ func (orchestrator Orchestrator) ListDeclarations(organizationSlug string, level
 	}
 	sort.Slice(listed, func(left, right int) bool { return listed[left].Address < listed[right].Address })
 	return listed, nil
+}
+
+// Lint lints the harness files under folder, as rein lint does, but what
+// the repository holding it ignores, such as a scratch folder whose clone
+// of an org repository would read as this project's own (Q88 a); a folder
+// outside a repository is linted whole.
+func (orchestrator Orchestrator) Lint(folder string) (lint.Report, error) {
+	ignored, err := orchestrator.Services.WorkingCopy.Ignored(folder)
+	if err != nil {
+		return lint.Report{}, err
+	}
+	return lint.Run(folder, ignored...)
 }
 
 // RefreshOrganization pulls the org clone and then describes the

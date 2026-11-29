@@ -117,8 +117,9 @@ type run struct {
 	trees        []string
 }
 
-// Run lints every harness file under root.
-func Run(root string) (Report, error) {
+// Run lints every harness file under root but the skipped paths, relative
+// to root, a folder with a slash at its end, as git lists what it ignores.
+func Run(root string, skipped ...string) (Report, error) {
 	absoluteRoot, err := filepath.Abs(root)
 	if err != nil {
 		return Report{}, err
@@ -131,14 +132,26 @@ func Run(root string) (Report, error) {
 		return Report{}, fmt.Errorf("%s is not a directory", root)
 	}
 	state := &run{root: root, absoluteRoot: absoluteRoot, skillsByName: map[string][]string{}}
+	skipping := map[string]bool{}
+	for _, skippedPath := range skipped {
+		skipping[filepath.ToSlash(skippedPath)] = true
+	}
 	err = filepath.WalkDir(absoluteRoot, func(filePath string, entry fs.DirEntry, walkErr error) error {
 		if walkErr != nil {
 			return walkErr
 		}
+		relative, err := filepath.Rel(absoluteRoot, filePath)
+		if err != nil {
+			return err
+		}
+		relative = filepath.ToSlash(relative)
 		if entry.IsDir() {
-			if entry.Name() == ".git" {
+			if entry.Name() == ".git" || skipping[relative+"/"] {
 				return filepath.SkipDir
 			}
+			return nil
+		}
+		if skipping[relative] {
 			return nil
 		}
 		switch kind := classify(filePath); kind {

@@ -231,6 +231,23 @@ func TestTheHeadsTellWhetherMainMoved(t *testing.T) {
 	}
 }
 
+func TestIgnoredPaths(t *testing.T) {
+	isolate(t)
+	root := t.TempDir()
+	git(t, root, "init", "-q", "--initial-branch=main")
+	for relative, content := range map[string]string{".gitignore": ".tmp/\n*.log\n", "main.go": "package main", ".tmp/app-home/orgs/acme/x.md": "x", "notes/a b.log": "x", "notes/keep.md": "kept"} {
+		target := filepath.Join(root, filepath.FromSlash(relative))
+		_ = os.MkdirAll(filepath.Dir(target), 0o755)
+		_ = os.WriteFile(target, []byte(content), 0o644)
+	}
+	ignored, err := Repository{}.IgnoredPaths(root)
+	// a folder ignored whole once with its slash; in a folder that is not, the ignored file
+	// alone, a name with a space whole
+	if err != nil || strings.Join(ignored, ",") != ".tmp/,notes/a b.log" {
+		t.Fatalf("ignored %q err %v", ignored, err)
+	}
+}
+
 func TestRepositoryFailuresNameWhatRan(t *testing.T) {
 	isolate(t)
 	repository := Repository{}

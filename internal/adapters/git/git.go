@@ -169,6 +169,23 @@ func (repository Repository) TrackedPaths(directory string, relativePaths []stri
 	return strings.Fields(result.Stdout), nil
 }
 
+// IgnoredPaths asks git which paths under directory it ignores, an ignored
+// folder listed once with a slash at its end; separated by NUL, so a name
+// with a space stays whole.
+func (repository Repository) IgnoredPaths(directory string) ([]string, error) {
+	result, err := repository.Runner.Run(directory, "git", "ls-files", "--others", "--ignored", "--exclude-standard", "--directory", "-z")
+	if err != nil {
+		return nil, err
+	}
+	var ignored []string
+	for _, entry := range strings.Split(result.Stdout, "\x00") {
+		if entry != "" {
+			ignored = append(ignored, entry)
+		}
+	}
+	return ignored, nil
+}
+
 // StagePaths stages additions, changes and deletions under the paths.
 func (repository Repository) StagePaths(directory string, relativePaths []string) error {
 	arguments := append([]string{"add", "-A", "--"}, relativePaths...)

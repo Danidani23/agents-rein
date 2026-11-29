@@ -175,6 +175,17 @@ func (Service) ReadFile(folder string, relative string) string {
 	return string(content)
 }
 
+// Ignored lists what the repository holding folder ignores under it,
+// relative to folder; none for a folder outside a repository, or where git
+// cannot be asked, which then counts whole.
+func (service Service) Ignored(folder string) ([]string, error) {
+	_, err := service.Repository.Root(folder)
+	if err != nil {
+		return nil, nil
+	}
+	return service.Repository.IgnoredPaths(folder)
+}
+
 // TrackedFiles lists every file the repository tracks under folder, sorted.
 func (service Service) TrackedFiles(folder string) ([]string, error) {
 	listed, err := service.Repository.TrackedPaths(folder, []string{"."})

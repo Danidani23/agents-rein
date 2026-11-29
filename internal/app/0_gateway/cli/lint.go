@@ -6,8 +6,6 @@ import (
 	"github.com/spf13/cobra"
 
 	"github.com/Danidani23/agents-rein/internal/app/2_services/refusal"
-
-	"github.com/Danidani23/agents-rein/internal/app/2_services/lint"
 )
 
 func newLintCommand(environment *commandEnvironment) *cobra.Command {
@@ -17,12 +15,17 @@ func newLintCommand(environment *commandEnvironment) *cobra.Command {
 		Long: "lint walks the path and checks every SKILL.md against the Agent Skills specification,\n" +
 			"every rule file's frontmatter, every settings file's permission rules, and the skills\n" +
 			"that share a name. Inside an org repository each finding also carries the address of the\n" +
-			"declaration. Exit 1 when it finds an error, 0 when only warnings or nothing. It needs no\n" +
+			"declaration. Inside a git repository, what git ignores is left out, such as a scratch\n" +
+			"folder. Exit 1 when it finds an error, 0 when only warnings or nothing. It needs no\n" +
 			"config, so CI runs it on an org repository and you can run it on any folder.",
 		Example: "  rein lint .\n  rein lint ~/.rein/orgs/<id>/declarations",
 		Args:    cobra.ExactArgs(1),
 		RunE: func(command *cobra.Command, arguments []string) error {
-			report, err := lint.Run(arguments[0])
+			orchestrator, err := environment.orchestrate()
+			if err != nil {
+				return err
+			}
+			report, err := orchestrator.Lint(arguments[0])
 			if err != nil {
 				return err
 			}

@@ -573,6 +573,12 @@ committed instead of gitignored (D4).
   file stays in view, and shown whole on hover. A message, such as a warning, a step or an
   outcome, stays whole. A repository shows its owner and name, its host left to the link.
   P7.11.
+- ✅ **D73 — `rein lint` leaves out what git ignores.** Decided 2026-11-19 by the user (Q88 a),
+  after `task app:try`'s scratch home under `.tmp/` held a clone of an org repository whose
+  skills read as duplicates of this repository's own: 20 warnings. Inside a git repository,
+  lint skips each path git ignores, a folder ignored whole at once; a folder outside one is
+  linted whole, as before. Turned down: moving the scratch home out of the repository (Q88
+  b); leaving the warnings (Q88 c). P7.12.
 - ✅ **D46 — The page offers every command a person runs, through one pattern.** Decided
   2026-10-27 by the user (Q14 R1, Q15, Q16 G2). Each command becomes a form asking what the
   CLI asks, a preview of what will change, a confirmation, its steps as they run with a
@@ -2770,7 +2776,7 @@ at login, checked by you in the app.
   committed; an upgrade from v1.3.0's release tried in a scratch home, the organisations,
   clones, ledger and snapshots v1.3.0 wrote found again by this build in the encrypted store;
   then `task rein:release` (you), GitHub's check green on that commit. Its notes say the app
-  is not part of it (P6.5). Since D70 to D72, P7.9 to P7.11 come before the release too.
+  is not part of it (P6.5). Since D70 to D73, P7.9 to P7.12 come before the release too.
 - ✅ **P7.9 — The login's code as a step of its own, and the spinner.** [EXECUTED] Added
   2026-11-18 (D70). The login's progress carries the code and until when it holds as fields
   of their own; the page keys that detail as the step "enter this code on GitHub", drawn on
@@ -2808,6 +2814,13 @@ at login, checked by you in the app.
   columns. Checked by you on 2026-11-28 (V5): Slug and Status as columns of their own, the
   repository as its owner and name, the organisation's page's facts and columns, and a long
   folder cut at its start with the whole path on hover.
+- ✅ **P7.12 — `rein lint` leaves out what git ignores.** [EXECUTED] Added 2026-11-19 (D73).
+  The repository port's `IgnoredPaths` is `git ls-files --others --ignored --exclude-standard
+  --directory -z`; the working copy's `Ignored` answers none outside a repository; the query
+  `Lint` passes what it answers to `lint.Run` as paths to skip; `rein lint` and the MCP tool
+  `lint` call the query. Checked here: the library's skipping, git's list with a folder ignored
+  whole and a file with a space, none outside a repository, and `rein lint .` here back to no
+  warnings.
 
 ## Open points
 
@@ -3536,3 +3549,8 @@ writes is read from the next session on, not in the same one.
   notifications test writes its folders as the system does (9060be1). The agents adapter's
   test names its command `codex.exe` on Windows, folded into P7.6. D69 decided (Q77 a, Q78 b);
   P7.8 added, the release of v2.0.0.
+- (2026-11-28) Accepted by you: V1.1 to V1.6 (P7.5, P4.9, P7.6, P4.7, P4.10 and P7.7 in the
+  app), V4 (P7.10's bar) and V5 (P7.11's columns and cut values). With P7.9, accepted on
+  2026-11-18 (V3), and P7.12, they are marked done and cut as one commit each, `task
+  rein:check` green on each commit's tree. Left for you: the commits, then P7.8's upgrade
+  check and release.

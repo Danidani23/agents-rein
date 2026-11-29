@@ -173,6 +173,9 @@ type Repository interface {
 	// TrackedPaths are the paths among relativePaths that the repository
 	// tracks, the files under a folder included.
 	TrackedPaths(directory string, relativePaths []string) ([]string, error)
+	// IgnoredPaths are the paths under directory, relative to it, that the
+	// repository ignores, an ignored folder once with a slash at its end.
+	IgnoredPaths(directory string) ([]string, error)
 	// StagePaths stages the paths: additions, changes and deletions alike.
 	StagePaths(directory string, relativePaths []string) error
 	// HasStagedChanges reports whether a commit would have content.

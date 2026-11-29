@@ -5,7 +5,6 @@ import (
 	"path/filepath"
 
 	"github.com/Danidani23/agents-rein/internal/app/1_orchestration"
-	"github.com/Danidani23/agents-rein/internal/app/2_services/lint"
 )
 
 // Tools names the tools, in the order the agent is told about them.
@@ -95,7 +94,7 @@ func addTools(server *mcp.Server, orchestrator orchestration.Orchestrator, folde
 	mcp.AddTool(server, &mcp.Tool{Name: "lint", Title: "Lint a declarations folder", Annotations: readOnly,
 		Description: "The errors and warnings rein lint reports for a declarations folder, with the file and the rule each comes from."},
 		query(func(arguments lintArguments) (any, error) {
-			return result(lint.Run(absoluteIn(folder, arguments.Path)))
+			return result(orchestrator.Lint(absoluteIn(folder, arguments.Path)))
 		}))
 }
 

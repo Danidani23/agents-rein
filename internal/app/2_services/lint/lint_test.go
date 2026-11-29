@@ -98,6 +98,16 @@ func TestRun(t *testing.T) {
 			t.Fatalf("findings: %v", messages(report))
 		}
 	})
+	t.Run("a skipped folder or file is not read, so its skill clashes with none", func(t *testing.T) {
+		root := t.TempDir()
+		writeFile(t, root, ".claude/skills/commit/SKILL.md", skillFile("commit", "Draft commits."))
+		writeFile(t, root, ".tmp/app-home/orgs/acme/declarations/skills/commit/SKILL.md", skillFile("commit", "Draft commits, the scratch org's copy."))
+		writeFile(t, root, "notes/skills/commit/SKILL.md", skillFile("commit", "Draft commits, an ignored file."))
+		report, err := Run(root, ".tmp/", "notes/skills/commit/SKILL.md")
+		if err != nil || len(report.Findings) != 0 {
+			t.Fatalf("err %v findings: %v", err, messages(report))
+		}
+	})
 	t.Run("a rule whose paths is not a list is an error", func(t *testing.T) {
 		root := t.TempDir()
 		writeFile(t, root, "rules/go.md", "---\npaths: \"**/*.go\"\n---\n")
