@@ -7,6 +7,7 @@ import (
 
 	"github.com/spf13/cobra"
 
+	"github.com/Danidani23/agents-rein/internal/app/0_gateway/wording"
 	"github.com/Danidani23/agents-rein/internal/app/1_orchestration"
 	"github.com/Danidani23/agents-rein/internal/app/2_services/refusal"
 	"github.com/Danidani23/agents-rein/internal/ports"
@@ -74,15 +75,10 @@ func runPropose(environment *commandEnvironment, request orchestration.ProposeRe
 		if err != nil {
 			return err
 		}
-		fmt.Fprintf(environment.out, "This will write %d declarations from %s on a branch of the org clone of %s, push the branch\nand open a pull request on GitHub:\n", len(plan.Included), request.Source, plan.Organization)
-		if len(plan.Documents) > 0 {
-			fmt.Fprintf(environment.out, "and write %d documents into the project's clone, uncommitted: %s\n", len(plan.Documents), strings.Join(plan.Documents, ", "))
+		for _, line := range wording.Propose(request.Source, plan) {
+			fmt.Fprintln(environment.out, line)
 		}
-		for _, change := range plan.Labels {
-			fmt.Fprintf(environment.out, "  label: %s\n", change)
-		}
-		printPlacement(environment, plan)
-		confirmed, err := prompter.Confirm("Continue?", "Nothing reaches main: the pull request is reviewed by the code owners, and rein review checks it. If a step fails, the branch is removed again. To change a level, a label or a file, answer n and edit the proposal file.")
+		confirmed, err := prompter.Confirm("Continue?", wording.ProposeExplanation+" To change a level, a label or a file, answer n and edit the proposal file.")
 		if err != nil {
 			return refusal.New(err.Error())
 		}
@@ -94,22 +90,17 @@ func runPropose(environment *commandEnvironment, request orchestration.ProposeRe
 	if err != nil {
 		return err
 	}
-	fmt.Fprintf(environment.out, "proposed %d declarations on branch %s\n", len(result.Included), result.Branch)
-	printPlacement(environment, result.ProposalPlan)
-	for _, change := range result.Labels {
-		fmt.Fprintf(environment.out, "  label: %s\n", change)
+	headline, placement, after, next := wording.Proposed(result)
+	fmt.Fprintln(environment.out, headline)
+	for _, line := range placement {
+		fmt.Fprintln(environment.out, line)
 	}
 	style := environment.style()
 	fmt.Fprintf(environment.out, "\npull request: %s\n", style.Bold(style.Green(result.PullRequestURL)))
-	if result.HistoryFile != "" {
-		fmt.Fprintf(environment.out, "the proposal moved to %s\n", result.HistoryFile)
+	for _, line := range after {
+		fmt.Fprintln(environment.out, line)
 	}
-	if len(result.Documents) > 0 {
-		fmt.Fprintf(environment.out, "written into the project's clone, uncommitted: %s\n", strings.Join(result.Documents, ", "))
-		printNext(environment, "commit the documents in the project's repository; review and merge the pull request, then rein sync in each clone of its projects")
-		return nil
-	}
-	printNext(environment, "review and merge it, then rein sync in each clone of its projects")
+	printNext(environment, next)
 	return nil
 }
 
@@ -150,32 +141,4 @@ func pendingProposalSource(environment *commandEnvironment, prompter ports.Promp
 		}
 	}
 	return "", refusal.New("no such proposal")
-}
-
-// printPlacement lists each candidate with its verdict, level and labels,
-// the ones the proposal excludes, and the ones left out as identical.
-func printPlacement(environment *commandEnvironment, plan orchestration.ProposalPlan) {
-	for _, planned := range plan.Included {
-		line := fmt.Sprintf("  %-10s %s/%s  at %s", planned.Verdict, planned.Kind, planned.ID, planned.Level)
-		if len(planned.ApplyIf) > 0 {
-			line += ", applyIf " + strings.Join(planned.ApplyIf, " ")
-		}
-		if len(planned.Related) > 0 {
-			line += "  same id at " + strings.Join(planned.Related, ", ")
-		}
-		fmt.Fprintln(environment.out, line)
-	}
-	for _, planned := range plan.Excluded {
-		fmt.Fprintf(environment.out, "  excluded   %s/%s  %s\n", planned.Kind, planned.ID, orNotJudged(planned.Judge))
-	}
-	for _, planned := range plan.LeftOut {
-		fmt.Fprintf(environment.out, "  left out   %s/%s  identical to %s\n", planned.Kind, planned.ID, strings.Join(planned.Related, ", "))
-	}
-}
-
-func orNotJudged(text string) string {
-	if text == "" {
-		return "by the proposal"
-	}
-	return text
 }

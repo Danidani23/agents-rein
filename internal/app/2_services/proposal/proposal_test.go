@@ -195,6 +195,38 @@ func TestConflicts(t *testing.T) {
 	}
 }
 
+func TestChoose(t *testing.T) {
+	t.Run("the page's choices land on the candidates they name", func(t *testing.T) {
+		document := sample()
+		document.Candidates[1].Conflict = &Conflict{With: []string{"organizations.acme.rules.docs"}}
+		err := document.Choose([]Choice{
+			{Index: 0, Kind: "skills", ID: "go-style", Include: false, Level: "organizations.acme.projects.shop"},
+			{Index: 1, Kind: "rules", ID: "docs", Include: true, Level: "organizations.acme", Resolution: ResolutionOverride},
+		})
+		if err != nil {
+			t.Fatalf("choose: %v", err)
+		}
+		skill, rule := document.Candidates[0], document.Candidates[1]
+		if skill.Include || skill.Level != "organizations.acme.projects.shop" {
+			t.Fatalf("skill %+v", skill)
+		}
+		// a conflict's resolution decides; include stays as the distiller left it
+		if rule.Include || rule.Conflict.Resolution != ResolutionOverride || rule.Level != "organizations.acme" || !rule.Goes() {
+			t.Fatalf("rule %+v conflict %+v", rule, rule.Conflict)
+		}
+	})
+	t.Run("a choice for a candidate that is not where the page showed it changes nothing", func(t *testing.T) {
+		document := sample()
+		err := document.Choose([]Choice{
+			{Index: 0, Kind: "skills", ID: "go-style", Include: false, Level: "organizations.acme"},
+			{Index: 1, Kind: "rules", ID: "renamed", Include: true, Level: "organizations.acme"},
+		})
+		if err == nil || !strings.Contains(err.Error(), "the proposal changed since the page showed rules/renamed; open it again") || !document.Candidates[0].Include {
+			t.Fatalf("err %v skill %+v", err, document.Candidates[0])
+		}
+	})
+}
+
 func TestDocumentEntry(t *testing.T) {
 	document := distill.Candidate{Kind: distill.KindDocuments, ID: "architecture", Path: "docs/architecture.md", Files: map[string]string{"documents/architecture.md": "## Architecture\n\nsrc/ holds the pages.\n"}}
 	proposalDocument := Proposal{Version: Version, ID: "abc", Status: StatusPending, Organization: "acme", DistilledFrom: "organizations.acme.projects.shop", Candidates: []Candidate{FromCandidate(document, "organizations.acme.projects.shop", true, nil, nil)}}

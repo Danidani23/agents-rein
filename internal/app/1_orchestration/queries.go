@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"path"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
 	"time"
@@ -816,6 +817,51 @@ func (orchestrator Orchestrator) PendingProposals(directory string) ([]PendingPr
 		listed = append(listed, PendingProposal{Path: entry.Path, ID: entry.Proposal.ID, Level: entry.Proposal.DistilledFrom, Candidates: len(entry.Proposal.Candidates), DistilledAt: entry.Proposal.DistilledAt})
 	}
 	return listed, nil
+}
+
+// ProposalReview is a pending proposal as the page reviews it (P4.9): the
+// document with its candidates, and the levels a candidate may go to: the
+// organisation, the project's teams, the project and the user's own, then
+// any other level a candidate already names.
+type ProposalReview struct {
+	Path     string
+	Proposal proposal.Proposal
+	Levels   []string
+}
+
+// ReviewProposal reads the pending proposal at proposalPath and the levels
+// its project offers, from the organisation's clone as it is. It changes
+// nothing.
+func (orchestrator Orchestrator) ReviewProposal(proposalPath string) (ProposalReview, error) {
+	services := orchestrator.Services
+	document, err := services.ProposalFiles.Read(proposalPath)
+	if err != nil {
+		return ProposalReview{}, err
+	}
+	organization, orgClonePath, err := services.Organizations.Lookup(document.Organization)
+	if err != nil {
+		return ProposalReview{}, err
+	}
+	tree, err := services.Records.Tree(orgClonePath)
+	if err != nil {
+		return ProposalReview{}, err
+	}
+	organizationLevel := address.Organizations + "." + organization.Slug
+	levels := []string{organizationLevel}
+	distilledFrom, err := address.Parse(document.DistilledFrom)
+	if err == nil && distilledFrom.Kind() == address.Projects {
+		for _, team := range tree.Projects[distilledFrom.ID()].Teams {
+			levels = append(levels, organizationLevel+"."+address.Teams+"."+team)
+		}
+		levels = append(levels, document.DistilledFrom)
+	}
+	levels = append(levels, userLevelOf(organization))
+	for _, candidate := range document.Candidates {
+		if !slices.Contains(levels, candidate.Level) {
+			levels = append(levels, candidate.Level)
+		}
+	}
+	return ProposalReview{Path: proposalPath, Proposal: document, Levels: levels}, nil
 }
 
 // DeclarationDescription is a declaration as the gateway shows and edits

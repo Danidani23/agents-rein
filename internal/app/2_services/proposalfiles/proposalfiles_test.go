@@ -81,3 +81,33 @@ func TestPendingAndHistory(t *testing.T) {
 		t.Fatalf("remove all: err %v stat %v", err, statErr)
 	}
 }
+
+func TestSaveChoices(t *testing.T) {
+	when := time.Date(2026, 10, 22, 16, 22, 13, 0, time.UTC)
+	service := Service{Home: t.TempDir(), Clock: func() time.Time { return when }}
+	document := proposal.Proposal{Version: proposal.Version, ID: "abc123abc123", Status: proposal.StatusPending, Organization: "acme", DistilledAt: when, Candidates: []proposal.Candidate{
+		{Kind: "rules", ID: "docs", Include: true, Level: "organizations.acme.projects.shop", Files: map[string]string{"docs.md": "Cite sources.\n"}},
+	}}
+	t.Run("the choices are written into the candidate's file, its text kept", func(t *testing.T) {
+		written, err := service.WritePending(PendingFolderOf(t.TempDir()), document, false)
+		if err != nil {
+			t.Fatalf("write: %v", err)
+		}
+		err = service.SaveChoices(written, []proposal.Choice{{Index: 0, Kind: "rules", ID: "docs", Include: false, Level: "organizations.acme"}})
+		if err != nil {
+			t.Fatalf("save: %v", err)
+		}
+		saved, err := service.Read(written)
+		if err != nil || saved.Candidates[0].Include || saved.Candidates[0].Level != "organizations.acme" || saved.Candidates[0].Files["docs.md"] != "Cite sources.\n" {
+			t.Fatalf("saved %+v err %v", saved.Candidates, err)
+		}
+	})
+	t.Run("a proposal of before folders is refused", func(t *testing.T) {
+		legacyPath := filepath.Join(t.TempDir(), "proposal-abc123abc123.yaml")
+		_ = os.WriteFile(legacyPath, []byte("version: 1\nid: abc123abc123\nstatus: pending\norganization: acme\n"), 0o600)
+		err := service.SaveChoices(legacyPath, nil)
+		if err == nil || !strings.Contains(err.Error(), "is a proposal of before folders; edit its file, then rein propose") {
+			t.Fatalf("legacy: %v", err)
+		}
+	})
+}

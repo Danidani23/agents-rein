@@ -179,6 +179,10 @@ func routesOf(orchestrator orchestration.Orchestrator, version string, interrupt
 	if err != nil {
 		return nil, nil, err
 	}
+	proposeTemplate, err := template.New("layout.html").Funcs(templateFunctions).ParseFS(assets, "templates/layout.html", "templates/propose.html")
+	if err != nil {
+		return nil, nil, err
+	}
 	routes := http.NewServeMux()
 	routes.Handle("GET /static/", http.FileServerFS(assets))
 	actions := &runner{interrupt: interrupt, confirmations: confirmations}
@@ -205,6 +209,9 @@ func routesOf(orchestrator orchestration.Orchestrator, version string, interrupt
 	routes.Handle("POST /actions/auto-sync", autoSyncAction(orchestrator))
 	routes.Handle("GET /actions/distill", distillPreview(orchestrator, version, actions, actionTemplate))
 	routes.Handle("POST /actions/distill", distillAction(orchestrator, version, actions, actionTemplate))
+	routes.Handle("GET /actions/propose", proposePreview(orchestrator, version, actions, proposeTemplate))
+	routes.Handle("POST /actions/propose-choices", proposeChoicesAction(orchestrator))
+	routes.Handle("POST /actions/propose", proposeAction(orchestrator, version, actions, actionTemplate))
 	routes.Handle("GET /actions/reset-machine", resetMachinePreview(orchestrator, version, actions, actionTemplate))
 	routes.Handle("POST /actions/reset-machine", resetMachineAction(orchestrator, version, actions, actionTemplate))
 	routes.Handle("GET /actions/key-remove", keyRemovePreview(orchestrator, version, actions, actionTemplate))

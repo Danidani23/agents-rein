@@ -92,6 +92,7 @@ func projectsPage(orchestrator orchestration.Orchestrator, version string, actio
 				return
 			}
 			listed := cloneFilesOf(clone, files, description.Slug)
+			listed.Proposals = waitingIn(report.Pending, clone.ClonePath)
 			for _, finding := range checked.Findings {
 				if finding.Subject == clone.ClonePath && finding.Kind != machine.FindingEdited && finding.Kind != machine.FindingMissing {
 					listed.Findings = append(listed.Findings, finding.Detail)
@@ -193,8 +194,9 @@ type cloneFiles struct {
 	AutoSync  bool
 	Findings  []string
 	// DistillLink leads to distill while the clone's snapshot is not
-	// distilled yet.
+	// distilled yet; Proposals are the proposals waiting in the clone.
 	DistillLink string
+	Proposals   []waitingProposal
 }
 
 // fileRow is one file sync wrote; Changed marks one edited by hand or

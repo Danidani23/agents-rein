@@ -494,12 +494,17 @@ committed instead of gitignored (D4).
   ([SMAppService](https://developer.apple.com/documentation/servicemanagement/smappservice)).
   P7.1.
 - ✅ **D65 — Every page has an action bar.** Decided 2026-10-30 by the user, the bar in place
-  of a dropdown the same day (Q60 a). A bar under the top bar, in view while the page
-  scrolls, holds the page's title and, as buttons, what can be done on the page as a whole,
-  each the workflow or service method the CLI calls (D58, D60); a page without an action of
-  its own shows its title alone, so every page has the same frame. What concerns one row,
-  such as Sync on one project, stays on the row. Turned down: an Actions dropdown beside the
-  title, which hides what can be done until it is opened. P7.5.
+  of a dropdown the same day (Q60 a), its actions as squares the same day (Q62 a). A bar under
+  the top bar, in view while the page scrolls, holds the page's title and, under it, what can
+  be done on the page as a whole, each the workflow or service method the CLI calls (D58,
+  D60): a square with an icon and a short name, the longer hint shown on hover and on
+  keyboard focus; one that undoes work, such as a reset, drawn apart. A page without an
+  action of its own shows its title alone, so every page has the same frame. What concerns
+  one row, such as Sync on one project, stays on the row. Turned down: an Actions dropdown
+  beside the title, which hides what can be done until it is opened; an icon alone, which
+  some actions here have none people read the same way for, and whose hint a touch screen
+  never shows. The icons are [Lucide](https://lucide.dev)'s, ISC licence, kept beside them.
+  P7.5.
 - ✅ **D46 — The page offers every command a person runs, through one pattern.** Decided
   2026-10-27 by the user (Q14 R1, Q15, Q16 G2). Each command becomes a form asking what the
   CLI asks, a preview of what will change, a confirmation, its steps as they run with a
@@ -2184,12 +2189,33 @@ between P4.3 and P4.6 (Q21 a). P4.9, split from P4.3, follows P4.3 directly.
   way on. The menu leads to the running or last action. Done 2026-10-28 without the check in
   the browser, which the user waived: the pages become the app's window (D50), where P6.3
   checks them.
-- 🟢 **P4.9 — Propose from the page, the candidates reviewed there.** [PENDING] Split from
+- ✅ **P4.9 — Propose from the page, the candidates reviewed there.** [EXECUTED] Split from
   P4.3 on 2026-10-28. When a proposal waits in a clone, the Projects page shows its
   candidates with their include, level and conflict; a new operation writes the choices into
   the candidate files, then `ProposeDeclarations` runs through the pattern of P4.3 as it runs
   today, refusing an unresolved conflict as today. Moved 2026-10-28 (Q39 a, D54): built after
   P6.3, as a page of the app.
+
+  Built 2026-10-30, accepted by you on 2026-11-28 (V1.2: a waiting proposal reviewed from its
+  clone on Projects, its choices saved). A clone's section names each proposal
+  waiting in it with Review and propose, which opens its review: each candidate with the
+  comparison, the distiller's advice and its notes; a box for whether it goes, or for one in
+  conflict the resolution drop, override or amend; and its level, among the organisation, the
+  project's teams, the project and the user's own (`ReviewProposal`, a query). Save the
+  choices writes them into the candidates' files under the machine lock
+  (`ProposalFiles.SaveChoices`, through `Proposal.Choose`, which refuses a choice for a
+  candidate no longer where the page showed it). Below, what propose will do with the choices
+  as saved, the plan `rein propose` prints before it asks, or why it refuses, an unresolved
+  conflict among them; Propose runs `ProposeDeclarations` and the outcome leads to the pull
+  request. The plan's and the outcome's sentences moved into `wording` (`Propose`,
+  `Placement`, `Proposed`), so `rein propose` prints what the page shows. Deviations: the
+  plan is made under the machine lock, since it pulls the organisation's clone, as the CLI
+  holds it, with a holder of its own so a `rein propose` in line never joins the preview;
+  saving rewrites each candidate's file, so a comment a person added there goes, its fields
+  and text stay; a proposal of before folders is refused for the page and stays the
+  terminal's; the pull request's title is propose's own, without `--title`; applyIf,
+  doNotApplyIf, enforcement and the text stay edits in the files. Checked here: the gate and
+  the window's tests over the fakes.
 - 🟢 **P4.6 — Init from the page.** [PENDING] Added 2026-10-27 (D46, Q15, Q16 G2), built
   before P4.4. "Add a folder…" at the end of the Projects dropdown opens a folder browser
   served by rein over the home folder: folder names only, never a file's content, the git
@@ -3272,6 +3298,9 @@ writes is read from the next session on, not in the same one.
 - (2026-10-30) Q59 a: P7.1's login item is checked with P6.5's install. Q60 a: P7.5's
   Actions dropdown replaced by an action bar under the top bar on every page, D65 reworded.
   `task rein:check` green. Left for you: the check of the bar in the app.
+- (2026-10-30) P7.5's bar checked by you in the app ("looks okay"). P4.9 built, waiting for
+  your check in the app: a waiting proposal reviewed and proposed from the Projects page, the
+  propose sentences shared with the CLI through `wording`. `task rein:check` green.
 - (2026-10-30) Accepted by you ("things look okay for this stage of development"): P6.4, P5.1,
   P5.2, P5.5, P5.6, P4.8, P4.4 and P7.1 to P7.4, marked done and cut as one commit each, the
   login note moved back under P4.8 from under P5's heading; `task rein:check` green on each

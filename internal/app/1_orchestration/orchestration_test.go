@@ -893,6 +893,24 @@ func TestDistillHarness(t *testing.T) {
 }
 
 func TestProposeDeclarations(t *testing.T) {
+	t.Run("a pending proposal is reviewed with the levels its project offers", func(t *testing.T) {
+		fixture, _ := withTeam(t)
+		_, _ = fixture.orchestrator().CreateProject(CreateProjectRequest{Name: "Shop", Teams: []string{"web"}})
+		folder := projectClone(t)
+		_, err := fixture.orchestrator().InitializeProject(InitializeProjectRequest{Directory: folder, Project: "shop"})
+		if err != nil {
+			t.Fatalf("init: %v", err)
+		}
+		_ = claudeCodeSnapshot(t, fixture, "organizations.acme.projects.shop", folder)
+		distilled, err := fixture.orchestrator().DistillHarness(DistillRequest{Judge: "none", Directory: folder})
+		if err != nil {
+			t.Fatalf("distill: %v", err)
+		}
+		review, err := fixture.orchestrator().ReviewProposal(distilled.File)
+		if err != nil || review.Path != distilled.File || len(review.Proposal.Candidates) != len(distilled.Proposal.Candidates) || strings.Join(review.Levels, " ") != "organizations.acme organizations.acme.teams.web organizations.acme.projects.shop organizations.acme.users.danidani23" {
+			t.Fatalf("review %+v err %v", review.Levels, err)
+		}
+	})
 	t.Run("a proposal file goes where it says, as a pull request, is marked proposed and moved to the history, and the clone ends on main", func(t *testing.T) {
 		fixture, created := withTeam(t)
 		_, _ = fixture.orchestrator().CreateProject(CreateProjectRequest{Name: "Shop", Teams: []string{"web"}})

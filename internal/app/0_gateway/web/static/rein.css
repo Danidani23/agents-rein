@@ -516,6 +516,15 @@ a:hover {
   align-items: baseline;
 }
 
+select {
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+
 .buttons {
   display: flex;
   flex-wrap: wrap;

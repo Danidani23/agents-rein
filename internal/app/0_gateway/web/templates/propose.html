@@ -1,0 +1,54 @@
+{{define "content"}}
+{{if not .Problem}}
+<section>
+  <h2>Candidates</h2>
+  <p class="lead">Distilled {{.DistilledAt}}, waiting in <code>{{.Folder}}</code>. Choose whether each candidate goes and to which level, and resolve each conflict; its text, its labels and its enforcement stay yours to edit in its file there.</p>
+  {{if .Saved}}<p class="muted">The choices are saved in the proposal's files.</p>{{end}}
+  <form method="post" action="/actions/propose-choices" class="confirm">
+    <input type="hidden" name="proposal" value="{{.Proposal}}">
+    <input type="hidden" name="candidates" value="{{len .Candidates}}">
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>Candidate</th><th>Goes</th><th>Level</th></tr></thead>
+        <tbody>
+        {{range .Candidates}}<tr>
+          <td><input type="hidden" name="candidate-{{.Index}}" value="{{.Name}}"><code>{{.Name}}</code>{{if .Compared}} <span class="muted">· {{.Compared}}</span>{{end}}
+            {{if .Distiller}}<div class="muted">distiller: {{.Distiller}}</div>{{end}}
+            {{range .Notes}}<div class="muted">note: {{.}}</div>{{end}}
+            {{if .Conflict}}<div class="warning">{{.Conflict}}</div>{{end}}</td>
+          <td>{{if .Conflict}}{{range .Resolutions}}<label class="option"><input type="radio" name="{{.Name}}" value="{{.Value}}"{{if .Checked}} checked{{end}}> {{.Label}} <span class="muted">· {{.Note}}</span></label>
+            {{end}}{{else}}<label class="option"><input type="checkbox" name="include-{{.Index}}"{{if .Include}} checked{{end}}> goes</label>{{end}}</td>
+          <td><select name="level-{{.Index}}" aria-label="Level of {{.Name}}">{{range .Levels}}<option value="{{.Value}}"{{if .Selected}} selected{{end}}>{{.Label}}</option>{{end}}</select></td>
+        </tr>
+        {{end}}
+        </tbody>
+      </table>
+    </div>
+    {{if not .Busy}}<div class="buttons"><button type="submit" class="secondary">Save the choices</button></div>{{end}}
+  </form>
+</section>
+
+<section>
+  <h2>What propose will do</h2>
+  {{if .Busy}}
+  <p class="notice">{{.Busy}} is running; one action runs at a time. <a href="/run">Follow it</a>.</p>
+  {{else if .Refused}}
+  <p class="notice">{{.Refused}}.</p>
+  <p class="muted">Change the choices above and save them, or edit the candidates' files, then open this page again.</p>
+  {{else}}
+  <ul class="outcome">
+    {{range .Plan}}<li>{{.}}</li>
+    {{end}}
+  </ul>
+  <p class="muted">{{.Explanation}} Propose takes the choices as saved.</p>
+  <form method="post" action="/actions/propose" class="confirm">
+    <input type="hidden" name="proposal" value="{{.Proposal}}">
+    <div class="buttons">
+      <button type="submit">Propose</button>
+      <a class="button secondary" href="{{.Back}}">Back</a>
+    </div>
+  </form>
+  {{end}}
+</section>
+{{end}}
+{{end}}

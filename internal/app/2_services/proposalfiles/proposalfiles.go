@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"github.com/Danidani23/agents-rein/internal/app/2_services/proposal"
+	"github.com/Danidani23/agents-rein/internal/app/2_services/refusal"
 )
 
 // CloneFolder is the folder a project clone keeps rein's own files in; the
@@ -130,6 +131,32 @@ func isProposal(folder string, entry fs.DirEntry) bool {
 // Read reads one proposal, a folder or an older file.
 func (Service) Read(proposalPath string) (proposal.Proposal, error) {
 	return proposal.Load(proposalPath)
+}
+
+// SaveChoices writes the page's choices into the pending proposal folder
+// at proposalPath (P4.9), each candidate's file rewritten with them; a
+// comment a person added to a candidate's file goes, its fields and text
+// stay. A proposal of before folders, or one proposed, is refused.
+func (Service) SaveChoices(proposalPath string, choices []proposal.Choice) error {
+	info, err := os.Stat(proposalPath)
+	if err != nil {
+		return err
+	}
+	if !info.IsDir() {
+		return refusal.New(proposalPath + " is a proposal of before folders; edit its file, then rein propose")
+	}
+	document, err := proposal.Load(proposalPath)
+	if err != nil {
+		return err
+	}
+	if document.Status != proposal.StatusPending {
+		return refusal.New(proposalPath + " was proposed already; distill again for a new one")
+	}
+	err = document.Choose(choices)
+	if err != nil {
+		return err
+	}
+	return document.WriteFolder(proposalPath)
 }
 
 // MoveToHistory writes the proposed document under the organisation's

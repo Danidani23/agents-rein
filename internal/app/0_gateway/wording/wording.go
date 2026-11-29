@@ -361,3 +361,67 @@ func judgementLine(candidate proposal.Candidate) string {
 func Distill(folder string) string {
 	return fmt.Sprintf("This will turn the agent's files rein took from %s into candidate declarations of its project, compare each with what the organisation declares, ask the distiller where each belongs, which usually takes 5 to 10 minutes, and write them as one proposal in the clone's .rein/proposals/, to review before propose. Nothing goes into the organisation's repository.", folder)
 }
+
+// Propose is what propose says of its plan before it asks: how many
+// declarations from source go where, the documents and the label changes
+// beside them, and each candidate's placement.
+func Propose(source string, plan orchestration.ProposalPlan) []string {
+	lines := []string{fmt.Sprintf("This will write %d declarations from %s on a branch of the org clone of %s, push the branch\nand open a pull request on GitHub:", len(plan.Included), source, plan.Organization)}
+	if len(plan.Documents) > 0 {
+		lines = append(lines, fmt.Sprintf("and write %d documents into the project's clone, uncommitted: %s", len(plan.Documents), strings.Join(plan.Documents, ", ")))
+	}
+	for _, change := range plan.Labels {
+		lines = append(lines, "  label: "+change)
+	}
+	return append(lines, Placement(plan)...)
+}
+
+// ProposeExplanation is what stands behind propose's question.
+const ProposeExplanation = "Nothing reaches main: the pull request is reviewed by the code owners, and rein review checks it. If a step fails, the branch is removed again."
+
+// Placement is each candidate with its verdict, level and labels, the ones
+// the proposal excludes, and the ones left out as identical.
+func Placement(plan orchestration.ProposalPlan) []string {
+	var lines []string
+	for _, planned := range plan.Included {
+		line := fmt.Sprintf("  %-10s %s/%s  at %s", planned.Verdict, planned.Kind, planned.ID, planned.Level)
+		if len(planned.ApplyIf) > 0 {
+			line += ", applyIf " + strings.Join(planned.ApplyIf, " ")
+		}
+		if len(planned.Related) > 0 {
+			line += "  same id at " + strings.Join(planned.Related, ", ")
+		}
+		lines = append(lines, line)
+	}
+	for _, planned := range plan.Excluded {
+		excludedBy := planned.Judge
+		if excludedBy == "" {
+			excludedBy = "by the proposal"
+		}
+		lines = append(lines, fmt.Sprintf("  excluded   %s/%s  %s", planned.Kind, planned.ID, excludedBy))
+	}
+	for _, planned := range plan.LeftOut {
+		lines = append(lines, fmt.Sprintf("  left out   %s/%s  identical to %s", planned.Kind, planned.ID, strings.Join(planned.Related, ", ")))
+	}
+	return lines
+}
+
+// Proposed is what propose did: its headline, each candidate's placement
+// with the label changes, then, after the pull request, where the
+// proposal and the documents went, and the next step.
+func Proposed(result orchestration.ProposeResult) (headline string, placement []string, after []string, next string) {
+	headline = fmt.Sprintf("proposed %d declarations on branch %s", len(result.Included), result.Branch)
+	placement = Placement(result.ProposalPlan)
+	for _, change := range result.Labels {
+		placement = append(placement, "  label: "+change)
+	}
+	if result.HistoryFile != "" {
+		after = append(after, "the proposal moved to "+result.HistoryFile)
+	}
+	next = "review and merge it, then rein sync in each clone of its projects"
+	if len(result.Documents) > 0 {
+		after = append(after, "written into the project's clone, uncommitted: "+strings.Join(result.Documents, ", "))
+		next = "commit the documents in the project's repository; review and merge the pull request, then rein sync in each clone of its projects"
+	}
+	return headline, placement, after, next
+}

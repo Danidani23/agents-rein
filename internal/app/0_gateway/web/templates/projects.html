@@ -102,6 +102,11 @@
       <a class="button secondary" href="{{.ResetLink}}">Reset project</a>
     </div>
   </div>
+  {{range .Proposals}}<div class="clone-head">
+    <p>A proposal waits: {{.Candidates}} {{if eq .Candidates 1}}candidate{{else}}candidates{{end}}, distilled {{.DistilledAt}}.</p>
+    <a class="button" href="{{.Link}}">Review and propose</a>
+  </div>
+  {{end}}
   {{range .Findings}}<p class="notice">{{.}}</p>
   {{end}}
   {{if .Files}}

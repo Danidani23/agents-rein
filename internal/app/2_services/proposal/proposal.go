@@ -22,6 +22,7 @@ import (
 	"github.com/Danidani23/agents-rein/internal/app/2_services/address"
 	"github.com/Danidani23/agents-rein/internal/app/2_services/declaration"
 	"github.com/Danidani23/agents-rein/internal/app/2_services/distill"
+	"github.com/Danidani23/agents-rein/internal/app/2_services/refusal"
 )
 
 // Version is the format version this build writes: a folder with one
@@ -529,6 +530,40 @@ func splitFrontmatter(content string) (frontmatter string, body string) {
 		return "", content
 	}
 	return content[:4+end+5], content[4+end+5:]
+}
+
+// Choice is what the page decided of one candidate (P4.9): whether it
+// goes, the level it goes to, and the resolution of its conflict, which
+// decides in place of Include for a candidate in conflict. Index is its
+// place in the document, Kind and ID what the page showed there.
+type Choice struct {
+	Index      int
+	Kind       string
+	ID         string
+	Include    bool
+	Level      string
+	Resolution string
+}
+
+// Choose writes the choices into the candidates they name, as a person
+// editing the candidates' files would; a choice naming a candidate the
+// document no longer holds where the page showed it is refused whole.
+func (proposal *Proposal) Choose(choices []Choice) error {
+	for _, choice := range choices {
+		if choice.Index < 0 || choice.Index >= len(proposal.Candidates) || proposal.Candidates[choice.Index].Kind != choice.Kind || proposal.Candidates[choice.Index].ID != choice.ID {
+			return refusal.New(fmt.Sprintf("the proposal changed since the page showed %s/%s; open it again", choice.Kind, choice.ID))
+		}
+	}
+	for _, choice := range choices {
+		candidate := &proposal.Candidates[choice.Index]
+		candidate.Level = choice.Level
+		if candidate.Conflict != nil {
+			candidate.Conflict.Resolution = choice.Resolution
+			continue
+		}
+		candidate.Include = choice.Include
+	}
+	return nil
 }
 
 // MarkProposed records the branch, the pull request and the time.

@@ -63,12 +63,14 @@ type run struct {
 }
 
 // outcome is what an action ends with: a headline, the lines the CLI would
-// print, and the next step.
+// print, the next step, and a link to what it made, such as a pull request.
 type outcome struct {
-	Headline string
-	Failed   bool
-	Lines    []outcomeLine
-	Next     string
+	Headline  string
+	Failed    bool
+	Lines     []outcomeLine
+	Next      string
+	Link      string
+	LinkLabel string
 }
 
 // outcomeLine is one line of an outcome; Warning marks what needs the
