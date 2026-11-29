@@ -318,6 +318,8 @@ committed instead of gitignored (D4).
   Claude Code appends there on "always allow". Sync leaves `CLAUDE.local.md` alone, neither
   moved out by `init` nor generated, since it is the personal, uncommitted file the memory
   shortcut writes to. An initialised clone is a project clone, in code and in prose.
+  Superseded in part 2026-11-28 by D80: `capture` takes `CLAUDE.local.md` in, distill places
+  its sections at the developer's user level, and the agent may no longer write it.
 - ✅ **D25 — Rein is a GitHub App; a login is the device flow and a token in the keychain;
   `gh` is no prerequisite.** Decided 2026-10-21 over three exchanges with the user, replacing
   the earlier "act through `gh`" direction. The app "Agents Rein" is registered once, under
@@ -579,6 +581,126 @@ committed instead of gitignored (D4).
   lint skips each path git ignores, a folder ignored whole at once; a folder outside one is
   linted whole, as before. Turned down: moving the scratch home out of the repository (Q88
   b); leaving the warnings (Q88 c). P7.12.
+- ✅ **D74 — Rein reads the project settings of Antigravity, Devin Desktop and Windsurf, and
+  `AGENTS.md`.** Decided 2026-11-22 by the user (Q90 a), after `init` in a product
+  repository's clone found nothing to move out of its `.agents/` and `distill` had no
+  snapshot to work on. Besides Claude Code's paths, rein reads in a project Antigravity's
+  `.agents/` with the legacy `.agent/`, `_agents/` and `_agent/`; Devin Desktop's `.devin/`
+  and Windsurf's `.windsurf/`, which Devin Desktop still reads and whose rule and workflow
+  format Antigravity shares; and `AGENTS.md` with Devin Desktop's `AGENT.md`,
+  `AGENTS.local.md`, `.devin/global_rules.md` and the legacy `.windsurfrules`. Each tool
+  family is a read-only source naming its files for `init` and `capture` and its converter
+  for `distill`; rein still writes only Claude Code's files. The agents' homes follow
+  through `org connect`'s snapshot. The makers' layouts:
+  [findings](../harness-management.md#antigravitys-and-devin-desktops-settings). Turned down:
+  Antigravity's `.agents/` alone (Q90 b); Cursor's and Copilot's folders now, each a format of
+  its own (Q90 c). P8.1.
+- ✅ **D75 — Other agents' settings become rules and skills by their trigger.** Decided
+  2026-11-22 by the user (Q91 a). `always_on` becomes an always-on rule and `glob` a rule
+  with `paths` from its `globs`. `model_decision` and `manual`, and a rule with a
+  `description` but no `trigger`, become skills with that description, since a skill is what
+  Claude Code loads when its description fits or runs as `/name`. A rule without frontmatter
+  becomes an always-on rule, with a note that Antigravity never loaded it. A workflow becomes
+  a skill under its own name, so `/name` still works, its description written by the
+  distiller or taken from its first heading or paragraph; `.claude/commands/` become skills
+  the same way. `trigger`, `globs` and every other field outside the specification are
+  removed with a note naming it and its value, as for skills today. Turned down: everything
+  as rules, which would load `model_decision` and `manual` into every session (Q91 b). P8.2.
+- ✅ **D76 — `init` moves out every known agent's files, and refuses an agent rein cannot
+  write for.** Decided 2026-11-26 by the user (Q95 a, Q100), as the layout already said:
+  `init` moves out every known agent's files committed in a repository, whichever agent is
+  chosen ([one agent per clone](#one-agent-per-clone)). Rein is where all of an
+  organisation's agent settings live; someone who keeps using Antigravity gets its files from
+  rein once rein writes them, after Copilot, Codex and Cursor (D31). When the clone's agent,
+  the one the project pins, the one installed or the one the developer picks (D32), is one
+  rein cannot write for yet, `init` and `sync` refuse before their first change, naming it,
+  so nothing is moved and nothing needs undoing; sync's note "no compiler for … yet" becomes
+  that refusal. A source rein only reads (D74) never makes sync refuse. Turned down:
+  snapshotting another agent's files and leaving them in place (Q89 a); bringing
+  Antigravity's writer forward (Q95 b). P8.3, P8.4.
+- ✅ **D77 — `rein capture` takes in the settings rein did not write.** Decided 2026-11-26 by
+  the user (Q97 a, Q98 a, after Q92). In an initialised clone, `capture` finds the files in
+  every known layout that rein did not write, judged by sync's record of what it wrote rather
+  than by folder, since rein itself will write `.agents/skills/` for Codex (P2.41); it
+  snapshots them, moves them out and commits that once, then goes on into `distill` when it
+  took anything in and stops where you review the proposal, since `propose` refuses while a
+  conflict is open. In a clone not yet initialised it refuses and names `rein init`, which
+  binds and then runs it, so a fresh clone gets from one command to a proposal ready for
+  review. On an initialised clone it replaces `reset project` and `init` again, which cost two
+  commits. `rein status` and the app's check (D50) report "N agent settings outside rein in
+  <project>" as a notification leading to it. Turned down: `init` taking them in on a bound
+  clone (Q92 a); `reset project` then `init` (Q92 c); the names `collect`, `adopt`, which
+  already means adopt or build in this repository's question, and `scan`, which reads as
+  look-only (Q97 b to d); stopping at the snapshot (Q98 b); a third command up to the pull
+  request (Q98 c). P8.3.
+- ✅ **D78 — Settings are found by their layout, by simple signs, and by the distiller's look
+  at the file names.** Decided 2026-11-26 by the user (Q96 a). The known layouts are a table,
+  one row per agent's files, and each layout rein learns is a row (F1). Simple signs flag what
+  no row covers, listed as "looks like agent settings, not recognised" and never moved:
+  Markdown whose frontmatter has a key agents use, such as `trigger`, `globs`, `alwaysApply`
+  or `applyTo`, and folders named `rules`, `workflows`, `commands` or `skills` inside a
+  dot-folder (F2). The distiller, which already receives the names of the files the
+  repository tracks and never their contents, names the ones it takes for agent settings,
+  reported and never moved (F3). Turned down: no model (Q96 b); a model reading the
+  repository's contents, which would send them to its provider, cost more as the repository
+  grows, answer differently between runs and still need a layout to convert what it found
+  (Q96 c). P8.1, P8.2.
+- ✅ **D79 — Sync refuses settings files rein did not write.** Decided 2026-11-26 by the user
+  (Q101 a). Sync stops, as for a hand edit, when a file in a known layout that rein did not
+  write is in the clone, committed or not, naming the files and `rein capture`; at session
+  start that is one line and the session runs on the last sync's settings, since the hook
+  never fails a session. Files found only by the simple signs (D78) stay warnings, so a guess
+  never blocks sync, and `--force` no longer keeps such files in place in a snapshot. Built
+  after `capture`, since the refusal is only fair once one command clears it. Turned down:
+  `--force` syncing past them as today (Q101 b); a line and a notification only (Q101 c).
+  P8.5.
+- ✅ **D80 — A developer's settings for one project: `onlyForProjects` at the user level,
+  and `CLAUDE.local.md` taken in.** Decided 2026-11-28 by the user (Q102 b, Q105 a, Q106 a,
+  Q110 a). Every setting goes through rein, personal ones included: a developer keeps them,
+  moved to their own user level, where the organisation sees them and only they load them,
+  since resolve adds a user level only for the developer who syncs. A user-level declaration
+  may carry `onlyForProjects`, beside `applyIf` and `doNotApplyIf`, naming the projects it
+  holds in; it ranks as the user level, so the organisation, the team and the project still
+  win over it. Lint refuses the field at any other level, where the project level does that
+  job, and refuses a project that does not exist. `capture` takes in `CLAUDE.local.md`, and
+  Devin Desktop's `AGENTS.local.md` alike (Q111 a); distill places each of their sections at
+  the user level under `onlyForProjects` with the project by default, at the project level
+  when it helps everyone, or drops it; strict sync (D79) counts both files. The agent may no
+  longer write them: the deny list covers them as it does rein's other files, the `rein`
+  skill says a personal setting for one project is proposed with `onlyForProjects`, and the
+  hand-edit refusal stops pointing at `CLAUDE.local.md`. Supersedes D24's
+  leaving `CLAUDE.local.md` alone. Turned down: leaving the file the developer's (Q102 a); a
+  folder per project under the user's folder, a new level through resolve, lint, the layout
+  and propose (Q105 b, Q106 b); such settings on the machine only, unchecked against required
+  rules and lost with it (Q105 c); leaving the file writable for the agent (Q110 b). P8.6.
+- ✅ **D81 — `init` creates the project without a terminal too.** Decided 2026-11-22 by the
+  user (Q93 a), after a run needed `rein project create` before `rein init`, since `init`
+  without a terminal can only bind to a project that exists. `init` takes `project create`'s
+  flags, `--name`, `--team`, `--label` and `--description`, and creates and binds in one go
+  when no project record carries the repository's fingerprint, as it already offers on a
+  terminal and as init from the page (P4.6) plans. Turned down: leaving it, with a word in the
+  help (Q93 b). P8.7.
+- ✅ **D82 — The git state of rein's clones: uncommitted and unpushed, local only.** Decided
+  2026-11-26 by the user (Q99 a). For each registered project clone, the Projects page and
+  Notifications show uncommitted changes and commits not yet pushed, from a local `git status`
+  in the app's check (D50), with no fetch and no network. Rein's own commits not yet pushed,
+  such as the move-out of `init` or `capture`, and the files it left for you to commit, such
+  as a document from `propose`, are called out, since until they are pushed the teammates
+  still get the old files. Behind, commits on the remote the branch lacks, is not shown: it
+  needs a fetch per clone over the developer's key. Turned down: the general form with a
+  regular fetch (Q99 b); leaving it to a tool such as [gita](https://github.com/nosarthur/gita)
+  (Q99 c). P8.8.
+- ✅ **D83 — `rein project remove` takes the developers' settings for the project with it.**
+  Decided 2026-11-27 by the user (Q107 a, Q108 b). Removing a project is a command of its own,
+  which rein lacks so far: `project create` and `project edit` exist, and `reset project`
+  only reverses `init` on one clone. Its pull request removes the project's record and its
+  declarations, deletes each user-level declaration whose `onlyForProjects` names only that
+  project and takes the name out of a longer list; CODEOWNERS asks each developer concerned to
+  review the change to their own folder, and nobody has to write anything. Lint keeps a
+  project that does not exist an error. Turned down: refusing while a developer's setting
+  names the project, as `label remove` refuses a value a project carries (Q107 b); leaving
+  the settings to load nowhere, lint only warning (Q107 c); building the removal later (Q108
+  a). P8.9.
 - ✅ **D46 — The page offers every command a person runs, through one pattern.** Decided
   2026-10-27 by the user (Q14 R1, Q15, Q16 G2). Each command becomes a form asking what the
   CLI asks, a preview of what will change, a confirmation, its steps as they run with a
@@ -1003,7 +1125,7 @@ Everything in the "Project" column is gitignored and written by `sync` (D4 as am
 
 | Kind | Organisation | Team | Project | User |
 |---|---|---|---|---|
-| Always-on prose rule | managed `claudeMd` key, or the managed `CLAUDE.md` at the policy path | a section of the generated `CLAUDE.md` | a section of the generated `CLAUDE.md` | `CLAUDE.local.md` |
+| Always-on prose rule | managed `claudeMd` key, or the managed `CLAUDE.md` at the policy path | a section of the generated `CLAUDE.md` | a section of the generated `CLAUDE.md` | `.claude/rein/user.md`, imported by the generated `CLAUDE.md` (D24); `CLAUDE.local.md` is taken in by `capture` (D80) |
 | Path-scoped rule | `.claude/rules/org-<id>.md` with `paths:` | `.claude/rules/<team>-<id>.md` | `.claude/rules/<id>.md` | `~/.claude/rules/<id>.md` |
 | Skill | baseline plugin `skills/<id>/` | team plugin `skills/<id>/`, invoked as `/<team>:<id>` | `.claude/skills/<id>/` | `~/.claude/skills/<id>` (the toolkit's links today) |
 | Subagent | baseline plugin `agents/` | team plugin `agents/` | `.claude/agents/<id>.md` | `~/.claude/agents/` |
@@ -1215,6 +1337,7 @@ flowchart TD
   P4 --> P6[P6 the app that owns the machine]
   P6 --> P5[P5 the check, inside the app]
   P6 --> P7[P7 accounts and what needs you]
+  P7 --> P8[P8 every agent's settings through rein]
 ```
 
 ## How the tool works
@@ -2822,6 +2945,78 @@ at login, checked by you in the app.
   whole and a file with a space, none outside a repository, and `rein lint .` here back to no
   warnings.
 
+## P8 — Every agent's settings through rein
+
+D74 to D83, decided 2026-11-22 to 2026-11-28 after `init` and `distill` in a product
+repository's clone passed over its Antigravity settings. Released as v2.1.0 after v2.0.0
+(P7.8), Q94 a. Built in the order P8.1, P8.2, P8.3, then P8.5 and P8.6, then P8.9; P8.4, P8.7
+and P8.8 stand on their own. Gate per item: `task rein:check` green, with its tests in the
+style of its layer ([architecture](../architecture.md)). Gate of the phase: in a scratch
+clone with Antigravity's `.agents/`, a `CLAUDE.local.md` and no project record, `rein init
+--yes` with the project's flags creates the record, binds, moves both out in one commit and
+ends with a proposal ready for review; after `propose` and `sync`, a new file in
+`.agents/rules/` stops the next sync, naming `rein capture`.
+
+- 🟢 **P8.1 — Rein knows the layouts of Antigravity, Devin Desktop and Windsurf, and
+  `AGENTS.md`, and flags what looks like settings (D74, D78).** [PENDING] A read-only source
+  per tool family beside Claude Code's adapter, naming its files as the
+  [findings](../harness-management.md#antigravitys-and-devin-desktops-settings) list them;
+  the simple signs report what no layout covers. Tests: each layout found in a scratch tree,
+  a file rein wrote not counted, the signs listed and never moved.
+- 🟢 **P8.2 — Distill converts them (D75, D78).** [PENDING] A converter beside
+  `ConvertClaudeCode` ([distill.go](../../internal/app/2_services/distill/distill.go)): the
+  trigger mapping, workflows and `.claude/commands/` to skills under their names, the fields
+  outside the specification removed with a note; the guard that skips a snapshot of another
+  agent goes ([workflow_distill_harness.go](../../internal/app/1_orchestration/workflow_distill_harness.go)).
+  The distiller's brief asks it to name the tracked files it takes for agent settings. Tests:
+  one case per trigger, a rule with a description only, a rule without frontmatter, a
+  workflow without a description, a command, the notes for the removed fields.
+- 🟢 **P8.3 — `rein capture`, run by `init` and going on into `distill` (D76, D77).**
+  [PENDING] The command, its action on the Projects page in D46's pattern, and the
+  notification "N agent settings outside rein". Tests: the workflow over the fakes, found,
+  snapshotted, moved out and committed once, every step undone when a later one fails; the
+  refusal in a clone not initialised, naming `rein init`; `init` running it; nothing taken
+  in, no distill; the notification.
+- 🟢 **P8.4 — `init` and `sync` refuse an agent rein cannot write for, before any change
+  (D76).** [PENDING] Sync's note "no compiler for … yet"
+  ([workflow_sync_clone.go](../../internal/app/1_orchestration/workflow_sync_clone.go))
+  becomes a refusal for the clone's agent; a source rein only reads never makes sync refuse.
+  How the clone's agent is told where D32's choice is not built yet is designed on this item
+  and approved before it is built. Tests: both refusals with nothing changed.
+- 🟢 **P8.5 — Sync refuses settings files rein did not write (D79).** [PENDING] After P8.3.
+  Sync's check of the files in its folders widens to every known layout and refuses, naming
+  the files and `rein capture`; the simple signs warn; `--force` no longer snapshots them in
+  place; sync's help and the `rein` skill say so. Tests: a refusal for a file in each layout,
+  a sign only warning, the hook printing one line without failing the session.
+- 🟢 **P8.6 — `onlyForProjects`, and `CLAUDE.local.md` taken in (D80).** [PENDING] After
+  P8.3. The field in the selectors
+  ([selectors.go](../../internal/app/2_services/declaration/selectors.go)) through resolve,
+  lint, `declaration edit` and propose's placement; distill's default for the sections of
+  `CLAUDE.local.md`, and for Devin Desktop's `AGENTS.local.md` alike; `capture` and strict
+  sync counting the file; the deny list, the `rein` skill
+  ([reinskill.go](../../internal/app/2_services/compile/reinskill.go)) and the hand-edit
+  refusal updated. Tests: resolve adding the declaration only for that developer in that
+  project; lint refusing the field at another level and a project that does not exist;
+  distill's placement; the deny rule.
+- 🟢 **P8.7 — `init` creates the project without a terminal (D81).** [PENDING] `--name`,
+  `--team`, `--label` and `--description` on `init`, as `project create` takes them; a
+  required label category left out is refused before any change, since nothing can ask.
+  Tests: `init --yes` with the flags creating and binding; the refusal.
+- 🟢 **P8.8 — The git state of rein's clones (D82).** [PENDING] A local `git status` per
+  registered clone in the app's check, a column on the Projects page and a notification,
+  rein's own unpushed commits and uncommitted files called out. Tests: the adapter over a
+  scratch repository, clean, with an uncommitted change and with a commit ahead; the column;
+  the notification told once per new finding.
+- 🟢 **P8.9 — `rein project remove` (D83).** [PENDING] After P8.6. The command, its action on
+  the organisation's page, and its pull request. What it does with the clones initialised for
+  the project and with skip lists and exceptions naming it is designed on this item and
+  approved before it is built. Tests: the workflow over the fakes, the record and the
+  project's declarations removed, a user-level declaration naming only that project deleted,
+  a longer `onlyForProjects` list shortened, every step undone when a later one fails; the
+  command with scripted input; lint refusing a project that does not exist.
+- 🟢 **P8.10 — v2.1.0 released (you).** [PENDING] After P8.1 to P8.9 and v2.0.0 (P7.8):
+  `task rein:release`.
+
 ## Open points
 
 - O1 — Answered 2026-10-12 for `-p` runs: a file written by the startup hook is read only from
@@ -3554,3 +3749,9 @@ writes is read from the next session on, not in the same one.
   2026-11-18 (V3), and P7.12, they are marked done and cut as one commit each, `task
   rein:check` green on each commit's tree. Left for you: the commits, then P7.8's upgrade
   check and release.
+- (2026-11-28) D74 to D83 decided over Q89 to Q110, after `init` and `distill` in a product
+  repository's clone passed over its Antigravity settings and the project had to be created
+  before `init`. P8 written, P8.1 to P8.10, to be built after v2.0.0 (P7.8); the makers'
+  layouts recorded in [harness-management.md](../harness-management.md#antigravitys-and-devin-desktops-settings).
+  D24 superseded in part by D80; the slot map's user cell for always-on rules corrected to
+  the imported `user.md`. Nothing built.

@@ -383,6 +383,44 @@ portable, the control layer is not.
   permissions); [`npx skills add`](https://github.com/vercel-labs/skills) installs a SKILL.md
   folder into 75+ agents' paths.
 
+### Antigravity's and Devin Desktop's settings
+
+What two agents rein does not write for keep in a project, read so that `init`, `capture`
+and `distill` can take them in (D74 to D80 on the
+[board](implementation_plans/2026-10-11_harness-distribution-tool.md)). Antigravity's
+documentation was read on 2026-11-22; Devin Desktop's, which Windsurf became, docs.windsurf.com
+redirecting there, on 2026-11-28.
+
+| | Antigravity | Devin Desktop, formerly Windsurf |
+|---|---|---|
+| Always-on files | `AGENTS.md` | `AGENTS.md`, `AGENT.md` and the personal `AGENTS.local.md`, kept out of version control, at the root and in each folder down to the one worked in; the single `.devin/global_rules.md` |
+| Rule files | `.agents/rules/*.md`, the folder's own files only; the legacy `.agent/`, `_agents/` and `_agent/` still read | `.devin/rules/*.md` and `.windsurf/rules/*.md`; the legacy `.windsurf/global_rules.md` and `.windsurfrules` imported, the latter's place not stated |
+| Activation, frontmatter `trigger` | `always_on`; `model_decision`, read when its required `description` fits the task; `glob`, with `globs` (or `glob`); `manual`, on an @-mention | the same four values, with `globs` |
+| A rule without a valid `trigger` | silently discarded, a file without frontmatter too | not stated |
+| Workflows | `.agents/workflows/<name>.md`, run as `/name`, up to 12,000 characters, able to call each other; deprecated in favour of skills | `.devin/workflows/*.md` or `.windsurf/workflows/*.md`, in the workspace, its subfolders and its parents up to the git root; run by hand only, as `/name`; up to 12,000 characters; Cascade only, Devin Local not running them and asking for skills instead |
+| Skills | `.agents/skills/<folder>/SKILL.md`, `description` required, `name` optional | `.devin/skills/<name>/SKILL.md`, also `.agents/skills/` and the legacy `.windsurf/skills/` |
+| In the home | `~/.gemini/AGENTS.md`, `~/.gemini/GEMINI.md`, `~/.gemini/config/rules`, `~/.gemini/config/global_workflows`, `~/.gemini/config/skills` | `~/.devin/rules/*.md`, `~/.devin/global_rules.md`, `~/.codeium/windsurf/global_workflows/*.md`, `~/.config/devin/skills/`, `~/.agents/skills/` |
+
+Sources: Antigravity's [rules](https://antigravity.google/docs/rules),
+[customisation discovery](https://antigravity.google/docs/customization-discovery),
+[skills](https://antigravity.google/docs/skills),
+[workflows](https://antigravity.google/docs/ide/workflows) and
+[workflows to skills](https://antigravity.google/docs/migration/workflows-to-skills); Devin
+Desktop's [customisations](https://docs.devin.ai/desktop/cascade/memories) and
+[workflows](https://docs.devin.ai/desktop/cascade/workflows).
+
+What it means for rein:
+
+- **One converter serves both**, since they share the four triggers (D75).
+- **Both move workflows to skills**, which D75's turning a workflow into a skill follows.
+- **`.agents/skills/` is read by Antigravity, Devin Desktop and Codex alike**, and is where
+  rein will write Codex's skills (P2.41), so whether a file there is rein's is told by sync's
+  record of what it wrote, not by its folder (D77).
+- **A rule can sit there unread.** In a product repository's clone, on 2026-11-22, 3 of the 8
+  rules under `.agents/rules/` had no `trigger`, two with only a `description` and one with no
+  frontmatter, so Antigravity never loaded them; D75 takes the first two as `model_decision`
+  and the third as always on, with a note.
+
 ### Which agents developers use
 
 Which tools a portable harness must reach first, by two 2026 surveys (read 2026-10-24):
