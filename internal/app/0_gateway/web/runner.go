@@ -71,6 +71,10 @@ type outcome struct {
 	Next      string
 	Link      string
 	LinkLabel string
+	// Return is the page of rein the outcome leads back to, where the
+	// change shows.
+	Return      string
+	ReturnLabel string
 }
 
 // outcomeLine is one line of an outcome; Warning marks what needs the

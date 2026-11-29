@@ -6,6 +6,7 @@ import (
 
 	"github.com/spf13/cobra"
 
+	"github.com/Danidani23/agents-rein/internal/app/0_gateway/wording"
 	"github.com/Danidani23/agents-rein/internal/app/1_orchestration"
 	"github.com/Danidani23/agents-rein/internal/app/2_services/declaration"
 	"github.com/Danidani23/agents-rein/internal/app/2_services/refusal"
@@ -69,11 +70,6 @@ func newProjectCreateCommand(environment *commandEnvironment) *cobra.Command {
 	return command
 }
 
-const projectCreateIntro = "project create adds a project to an organisation: a record in the org repository that says " +
-	"which teams it belongs to and what it is, through labels from the registry. The record is " +
-	"committed and pushed to main directly, as the organisation's owner may do. Binding a clone " +
-	"to the project is rein init, later."
-
 func runProjectCreate(environment *commandEnvironment, answers projectCreateAnswers) error {
 	orchestrator, release, err := environment.orchestrateLocked()
 	if err != nil {
@@ -97,7 +93,7 @@ func runProjectCreate(environment *commandEnvironment, answers projectCreateAnsw
 			return refusal.New("no terminal to ask on; pass --name, --team and --yes, and --description, --label, --path or --org to change the defaults")
 		}
 	} else {
-		prompter.Intro(projectCreateIntro)
+		prompter.Intro(wording.ProjectCreateIntro)
 	}
 	again := false
 	for {
@@ -118,7 +114,7 @@ func runProjectCreate(environment *commandEnvironment, answers projectCreateAnsw
 		if answers.yes {
 			break
 		}
-		decision, err := prompter.ConfirmOrEdit("Continue?", "The record is written into the organisation's clone, committed and pushed. If the push is rejected, the clone is put back as the remote has it and nothing changes. The fingerprint that binds a clone to the project is added by rein init.")
+		decision, err := prompter.ConfirmOrEdit("Continue?", wording.ProjectWritten)
 		if err != nil {
 			return refusal.New(err.Error())
 		}
@@ -135,7 +131,9 @@ func runProjectCreate(environment *commandEnvironment, answers projectCreateAnsw
 	if err != nil {
 		return err
 	}
-	fmt.Fprintf(environment.out, "created project %s (%s) in %s for the team(s) %s\nrecord: %s, pushed to main\n", result.Slug, result.Name, result.Organization, strings.Join(result.Teams, ", "), result.RelativePath)
+	for _, line := range wording.ProjectCreated(result) {
+		fmt.Fprintln(environment.out, line)
+	}
 	return nil
 }
 
@@ -429,7 +427,7 @@ func runProjectEdit(environment *commandEnvironment, arguments []string, given p
 		if answers.yes {
 			break
 		}
-		decision, err := prompter.ConfirmOrEdit("Continue?", "The record is rewritten in the organisation's clone, committed and pushed. If the push is rejected, the clone is put back as the remote has it and nothing changes. Declarations apply by the new labels at the next sync of its clones.")
+		decision, err := prompter.ConfirmOrEdit("Continue?", wording.ProjectRewritten)
 		if err != nil {
 			return refusal.New(err.Error())
 		}
@@ -446,7 +444,9 @@ func runProjectEdit(environment *commandEnvironment, arguments []string, given p
 	if err != nil {
 		return err
 	}
-	fmt.Fprintf(environment.out, "changed project %s (%s) in %s: %s\nrecord: %s, pushed to main\n", result.Slug, result.Name, result.Organization, strings.Join(result.Changed, ", "), result.RelativePath)
+	for _, line := range wording.ProjectEdited(result) {
+		fmt.Fprintln(environment.out, line)
+	}
 	return nil
 }
 

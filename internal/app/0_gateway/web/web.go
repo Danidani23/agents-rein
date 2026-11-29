@@ -218,8 +218,27 @@ func routesOf(orchestrator orchestration.Orchestrator, version string, interrupt
 	routes.Handle("POST /actions/org-create", orgCreateAction(orchestrator, version, actions, actionTemplate))
 	routes.Handle("GET /actions/org-connect", orgConnectPreview(orchestrator, version, actions, actionTemplate))
 	routes.Handle("POST /actions/org-connect", orgConnectAction(orchestrator, version, actions, actionTemplate))
-	routes.Handle("GET /actions/org-disconnect", orgDisconnectPreview(orchestrator, version, actions, actionTemplate))
-	routes.Handle("POST /actions/org-disconnect", orgDisconnectAction(orchestrator, version, actions, actionTemplate))
+	routes.Handle("GET /actions/org-disconnect", orgDisconnectPreview(orchestrator, version, actions, actionTemplate, false))
+	routes.Handle("POST /actions/org-disconnect", orgDisconnectAction(orchestrator, version, actions, actionTemplate, false))
+	routes.Handle("GET /actions/org-destroy", orgDisconnectPreview(orchestrator, version, actions, actionTemplate, true))
+	routes.Handle("POST /actions/org-destroy", orgDisconnectAction(orchestrator, version, actions, actionTemplate, true))
+	// the changes on an organisation's page (P4.10)
+	for _, change := range []struct {
+		path string
+		fill changeForm
+		read changeReader
+	}{
+		{"team-create", teamCreateForm, readTeamCreate},
+		{"team-edit", teamEditForm, readTeamEdit},
+		{"project-create", projectCreateForm, readProjectCreate},
+		{"project-edit", projectEditForm, readProjectEdit},
+		{"label-add", labelAddForm, readLabelAdd},
+		{"label-remove", labelRemoveForm, readLabelRemove},
+		{"label-set", labelSetForm, readLabelSet},
+	} {
+		routes.Handle("GET /actions/"+change.path, organizationChangePreview(orchestrator, version, actions, actionTemplate, "/actions/"+change.path, change.fill))
+		routes.Handle("POST /actions/"+change.path, organizationChangeAction(orchestrator, version, actions, actionTemplate, change.read))
+	}
 	routes.Handle("GET /notifications", notificationsPage(orchestrator, version, actions, notificationsTemplate))
 	routes.Handle("GET /actions/account-add", accountAddPreview(orchestrator, version, actions, actionTemplate))
 	routes.Handle("POST /actions/account-add", accountAddAction(orchestrator, version, actions, actionTemplate))

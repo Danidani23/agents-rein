@@ -6,6 +6,7 @@ import (
 
 	"github.com/spf13/cobra"
 
+	"github.com/Danidani23/agents-rein/internal/app/0_gateway/wording"
 	"github.com/Danidani23/agents-rein/internal/app/1_orchestration"
 	"github.com/Danidani23/agents-rein/internal/app/2_services/address"
 	"github.com/Danidani23/agents-rein/internal/app/2_services/declaration"
@@ -153,7 +154,7 @@ func runLabelAdd(environment *commandEnvironment, arguments []string, request or
 		if !prompter.CanAsk() {
 			return refusal.New("no terminal to confirm on; pass --yes")
 		}
-		confirmed, err := prompter.Confirm("Continue?", "The registry file is written in the organisation's clone, committed and pushed. If the push is rejected, the clone is put back as the remote has it and nothing changes.")
+		confirmed, err := prompter.Confirm("Continue?", wording.RegistryWritten)
 		if err != nil {
 			return refusal.New(err.Error())
 		}
@@ -165,12 +166,9 @@ func runLabelAdd(environment *commandEnvironment, arguments []string, request or
 	if err != nil {
 		return err
 	}
-	if result.CreatedCategory {
-		fmt.Fprintf(environment.out, "created the category %s with %s:%s in %s\n", result.Category, result.Category, result.Value, result.Organization)
-	} else {
-		fmt.Fprintf(environment.out, "added %s:%s to the registry of %s\n", result.Category, result.Value, result.Organization)
+	for _, line := range wording.LabelRegistryEdited(request.Operation, result) {
+		fmt.Fprintln(environment.out, line)
 	}
-	fmt.Fprintf(environment.out, "registry: %s, pushed to main\n", result.RelativePath)
 	return nil
 }
 
@@ -190,7 +188,7 @@ func askLabelAdd(prompter ports.Prompter, organization orchestration.Organizatio
 	picked, err := prompter.Choose(ports.Select{
 		Title:       "Category",
 		Description: "The category the value belongs to.",
-		Explanation: "A category groups values a project picks from, such as language or kind. Declarations apply by category:value, so a new category is a new way to say which projects a declaration is for.",
+		Explanation: wording.LabelCategoryExplanation,
 		Choices:     choices,
 	})
 	if err != nil {
@@ -328,7 +326,7 @@ func runLabelChange(environment *commandEnvironment, request orchestration.Label
 		if !prompter.CanAsk() {
 			return refusal.New("no terminal to confirm on; pass --yes")
 		}
-		confirmed, err := prompter.Confirm("Continue?", "The registry file is written in the organisation's clone, committed and pushed. If the push is rejected, the clone is put back as the remote has it and nothing changes.")
+		confirmed, err := prompter.Confirm("Continue?", wording.RegistryWritten)
 		if err != nil {
 			return refusal.New(err.Error())
 		}
@@ -340,18 +338,8 @@ func runLabelChange(environment *commandEnvironment, request orchestration.Label
 	if err != nil {
 		return err
 	}
-	if request.Operation == orchestration.LabelRemove {
-		fmt.Fprintf(environment.out, "removed %s:%s from the registry of %s\n", result.Category, result.Value, result.Organization)
-	} else {
-		required, multiple := "optional", "one value per project"
-		if result.Required {
-			required = "required"
-		}
-		if result.Multiple {
-			multiple = "several values per project"
-		}
-		fmt.Fprintf(environment.out, "the category %s in %s is %s, %s\n", result.Category, result.Organization, required, multiple)
+	for _, line := range wording.LabelRegistryEdited(request.Operation, result) {
+		fmt.Fprintln(environment.out, line)
 	}
-	fmt.Fprintf(environment.out, "registry: %s, pushed to main\n", result.RelativePath)
 	return nil
 }

@@ -563,6 +563,19 @@ a:hover {
   font-weight: 500;
 }
 
+/* a question answered by ticking boxes: its legend reads as a label */
+fieldset.field {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+fieldset.field legend {
+  padding: 0;
+  margin-bottom: 4px;
+}
+
 input[type="text"] {
   padding: 5px 8px;
   border: 1px solid var(--border);

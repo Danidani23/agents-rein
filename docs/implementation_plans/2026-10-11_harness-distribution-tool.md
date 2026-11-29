@@ -2289,10 +2289,30 @@ between P4.3 and P4.6 (Q21 a). P4.9, split from P4.3, follows P4.3 directly.
   is its confirmation, its answers on the page as they go, where the CLI repeats them in a
   summary before it asks; `destroy`, and changing teams, projects and labels from the page,
   are P4.10. Checked here: the gate and the window's tests over the fakes.
-- 🟢 **P4.10 — Changes on an organisation's page.** [PENDING] Split from P4.7 on 2026-10-30.
+- ✅ **P4.10 — Changes on an organisation's page.** [EXECUTED] Split from P4.7 on 2026-10-30.
   Through the pattern of P4.3, on the organisation's page: `team create` and `edit`, `project
   create` and `edit`, `label add`, `remove` and `set`, and `org destroy`, which disconnects and
   then shows the steps to delete the repository by hand.
+
+  Built 2026-11-01, accepted by you on 2026-11-28 (V1.5: the forms of the changes and
+  Destroy's preview). The organisation's action bar holds New
+  team, New project and New category beside Use and Disconnect, and Destroy last; each team
+  and each project has Edit on its row, each label category Add value, Remove value and
+  Change. Each form asks what the command asks on a terminal: a team's name and description;
+  a project's name, description, its teams as boxes, a group per label category, one value or
+  several as the category takes, with none offered where it is optional, and its path; a
+  value and its description, or a new category with its first value and whether it is
+  required and takes several; the values to remove, one a project carries or the last of its
+  category shown and refused as the workflow refuses it; whether a category is required and
+  takes several. Each runs its workflow under the machine lock and its outcome leads back to
+  the organisation's page. Destroy previews as Disconnect does, then runs it and shows the
+  steps to delete the repository by hand, its settings on GitHub a link. The sentences both
+  sides show moved into `wording`: the intros, the explanations of the push, what each change
+  did, and destroy's steps (`RepositoryStays`, `DeletionSteps`). The action form gained groups
+  of boxes, and an outcome a link back into rein. Deviations: a project's optional categories
+  are a group each, where the CLI asks them in one list, so two values of a category that
+  takes one cannot be picked; a missing team or required label is refused on the form, before
+  anything runs. Checked here: the gate and the window's tests over the fakes.
 - ✅ **P4.8 — The machine's actions on This machine.** [EXECUTED] Added 2026-10-27 (D46, Q14
   R1). `login`, its device flow's code shown on the page, and `logout`; `update`, which then
   asks for `rein ui` to be restarted, since it replaces the program serving the page;
@@ -3384,3 +3404,7 @@ writes is read from the next session on, not in the same one.
 - (2026-10-30) P7.6's page made one line per agent, its text in a tile of its own, as you
   asked. P4.7 built as the Organisations page, waiting for your check in the app; its changes
   of teams, projects and labels, and destroy, split into P4.10. `task rein:check` green.
+- (2026-11-01) P4.10 built, waiting for your check in the app: teams, projects, the label
+  registry and destroy changed from an organisation's page, their sentences shared with the
+  CLI through `wording`. `task rein:check` green. Left for you: `task app:try`, then the checks
+  P7.5, P4.9, P7.6, P4.7 and P4.10 name; the commits after that.

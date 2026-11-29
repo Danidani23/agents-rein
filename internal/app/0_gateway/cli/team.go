@@ -6,6 +6,7 @@ import (
 
 	"github.com/spf13/cobra"
 
+	"github.com/Danidani23/agents-rein/internal/app/0_gateway/wording"
 	"github.com/Danidani23/agents-rein/internal/app/1_orchestration"
 	"github.com/Danidani23/agents-rein/internal/app/2_services/refusal"
 	"github.com/Danidani23/agents-rein/internal/app/2_services/scaffold"
@@ -55,10 +56,6 @@ func newTeamCreateCommand(environment *commandEnvironment) *cobra.Command {
 	return command
 }
 
-const teamCreateIntro = "team create adds a team to an organisation: a record in the org repository that projects " +
-	"name as theirs. The record is committed and pushed to main directly, as the organisation's " +
-	"owner may do."
-
 func runTeamCreate(environment *commandEnvironment, answers teamCreateAnswers) error {
 	orchestrator, release, err := environment.orchestrateLocked()
 	if err != nil {
@@ -79,7 +76,7 @@ func runTeamCreate(environment *commandEnvironment, answers teamCreateAnswers) e
 			return refusal.New("no terminal to ask on; pass --name and --yes, and --description or --org to change the defaults")
 		}
 	} else {
-		prompter.Intro(teamCreateIntro)
+		prompter.Intro(wording.TeamCreateIntro)
 	}
 	again := false
 	for {
@@ -97,7 +94,7 @@ func runTeamCreate(environment *commandEnvironment, answers teamCreateAnswers) e
 		if answers.yes {
 			break
 		}
-		decision, err := prompter.ConfirmOrEdit("Continue?", "The record is written into the organisation's clone, committed and pushed. If the push is rejected, the clone is put back as the remote has it and nothing changes.")
+		decision, err := prompter.ConfirmOrEdit("Continue?", wording.RecordWritten)
 		if err != nil {
 			return refusal.New(err.Error())
 		}
@@ -114,7 +111,9 @@ func runTeamCreate(environment *commandEnvironment, answers teamCreateAnswers) e
 	if err != nil {
 		return err
 	}
-	fmt.Fprintf(environment.out, "created team %s (%s) in %s\nrecord: %s, pushed to main\n", result.Slug, result.Name, result.Organization, result.RelativePath)
+	for _, line := range wording.TeamCreated(result) {
+		fmt.Fprintln(environment.out, line)
+	}
 	return nil
 }
 
@@ -259,7 +258,7 @@ func runTeamEdit(environment *commandEnvironment, arguments []string, organizati
 		if !prompter.CanAsk() {
 			return refusal.New("no terminal to confirm on; pass --yes")
 		}
-		confirmed, err := prompter.Confirm("Continue?", "The record is rewritten in the organisation's clone, committed and pushed. If the push is rejected, the clone is put back as the remote has it and nothing changes.")
+		confirmed, err := prompter.Confirm("Continue?", wording.RecordRewritten)
 		if err != nil {
 			return refusal.New(err.Error())
 		}
@@ -271,7 +270,9 @@ func runTeamEdit(environment *commandEnvironment, arguments []string, organizati
 	if err != nil {
 		return err
 	}
-	fmt.Fprintf(environment.out, "changed team %s (%s) in %s: description\nrecord: %s, pushed to main\n", result.Slug, result.Name, result.Organization, result.RelativePath)
+	for _, line := range wording.TeamEdited(result) {
+		fmt.Fprintln(environment.out, line)
+	}
 	return nil
 }
 

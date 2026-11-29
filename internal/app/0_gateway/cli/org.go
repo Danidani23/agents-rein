@@ -5,7 +5,6 @@ import (
 
 	"github.com/Danidani23/agents-rein/internal/app/0_gateway/wording"
 	"github.com/Danidani23/agents-rein/internal/app/1_orchestration"
-	"github.com/Danidani23/agents-rein/internal/app/2_services/machine"
 	"github.com/Danidani23/agents-rein/internal/app/2_services/refusal"
 	"github.com/Danidani23/agents-rein/internal/ports"
 	"github.com/spf13/cobra"
@@ -211,7 +210,7 @@ func runOrgDestroy(environment *commandEnvironment, arguments []string, yes bool
 	for _, line := range wording.Disconnect(plan) {
 		fmt.Fprintln(environment.out, line)
 	}
-	fmt.Fprintf(environment.out, "%s; rein never deletes a repository. The steps to delete it by hand follow.\n", repositoryPhrase(organization.Host, organization.Owner, organization.Repository, organization.Remote)+" stays")
+	fmt.Fprintln(environment.out, wording.RepositoryStays(organization))
 	if !yes {
 		if !prompter.CanAsk() {
 			return refusal.New("no terminal to confirm on; pass --yes")
@@ -231,7 +230,9 @@ func runOrgDestroy(environment *commandEnvironment, arguments []string, yes bool
 	for _, line := range wording.Disconnected(slug, result) {
 		fmt.Fprintln(environment.out, line)
 	}
-	printDeletionSteps(environment, orchestrator, organization)
+	for _, line := range wording.DeletionSteps(organization, orchestrator.Hosting.RepositorySettingsURL(organization.Owner, organization.Repository)) {
+		fmt.Fprintln(environment.out, line)
+	}
 	return nil
 }
 
@@ -276,32 +277,4 @@ func organizationSlug(prompter ports.Prompter, orchestrator orchestration.Orches
 		return "", refusal.New(err.Error())
 	}
 	return slug, nil
-}
-
-// repositoryPhrase names the org repository for people: owner/name on the
-// host when the record knows them, the remote otherwise.
-func repositoryPhrase(host string, owner string, name string, remote string) string {
-	if owner == "" || name == "" {
-		return "The remote " + remote
-	}
-	label, known := hostLabels[host]
-	if !known {
-		label = "the host"
-	}
-	return "The repository " + owner + "/" + name + " on " + label
-}
-
-// printDeletionSteps prints what a person does to delete the org repository
-// by hand, since rein never does (D26).
-func printDeletionSteps(environment *commandEnvironment, orchestrator orchestration.Orchestrator, organization machine.OrganizationRef) {
-	if organization.Owner == "" || organization.Repository == "" {
-		fmt.Fprintf(environment.out, "The remote %s is untouched; delete it where it lives if you want it gone.\n", organization.Remote)
-		fmt.Fprintf(environment.out, "Afterwards rein reset machine removes what is left of rein on this machine.\n")
-		return
-	}
-	fmt.Fprintf(environment.out, "To delete %s/%s on %s by hand:\n", organization.Owner, organization.Repository, hostLabels[organization.Host])
-	fmt.Fprintf(environment.out, "  1. Open %s\n", orchestrator.Hosting.RepositorySettingsURL(organization.Owner, organization.Repository))
-	fmt.Fprintf(environment.out, "  2. At the bottom of the page, under Danger Zone, choose Delete this repository.\n")
-	fmt.Fprintf(environment.out, "  3. Type %s/%s to confirm; %s asks for your password or passkey.\n", organization.Owner, organization.Repository, hostLabels[organization.Host])
-	fmt.Fprintf(environment.out, "Afterwards rein reset machine removes what is left of rein on this machine.\n")
 }

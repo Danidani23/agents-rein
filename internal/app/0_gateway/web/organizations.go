@@ -103,11 +103,23 @@ func organizationPage(orchestrator orchestration.Orchestrator, version string, a
 		}
 		view.Organization = organizationRowOf(orchestrator, report, report.Organizations[index])
 		view.Title = view.Organization.Name
+		description, err := orchestrator.DescribeOrganization(slug)
+		// its records change from its page when its clone can be read (P4.10)
+		if err == nil {
+			query := "?org=" + url.QueryEscape(slug)
+			view.Actions = append(view.Actions,
+				pageAction{Icon: "users", Label: "New team", Hint: "Create a team: a record that projects name as theirs, pushed to main", Link: "/actions/team-create" + query},
+				pageAction{Icon: "folder-plus", Label: "New project", Hint: "Create a project record with its teams, labels and path; rein init binds a clone to it later", Link: "/actions/project-create" + query},
+				pageAction{Icon: "tag", Label: "New category", Hint: "Add a label category with its first value, for projects to pick from", Link: "/actions/label-add" + query},
+			)
+		}
 		if !view.Organization.Active {
 			view.Actions = append(view.Actions, pageAction{Icon: "circle-check", Label: "Use", Hint: "Make it the active organisation, where commands outside a project go", Link: "/actions/org-use?slug=" + url.QueryEscape(slug)})
 		}
-		view.Actions = append(view.Actions, pageAction{Icon: "unlink", Label: "Disconnect", Hint: "Forget it on this machine and remove its clone; its repository stays", Link: "/actions/org-disconnect?slug=" + url.QueryEscape(slug), UndoesWork: true})
-		description, err := orchestrator.DescribeOrganization(slug)
+		view.Actions = append(view.Actions,
+			pageAction{Icon: "unlink", Label: "Disconnect", Hint: "Forget it on this machine and remove its clone; its repository stays", Link: "/actions/org-disconnect?slug=" + url.QueryEscape(slug), UndoesWork: true},
+			pageAction{Icon: "trash-2", Label: "Destroy", Hint: "Disconnect it, then the steps to delete its repository by hand; rein never deletes one", Link: "/actions/org-destroy?slug=" + url.QueryEscape(slug), UndoesWork: true},
+		)
 		if err != nil {
 			view.Problem = err.Error()
 			render(writer, page, view, http.StatusOK)
@@ -372,9 +384,18 @@ func orgConnectAction(orchestrator orchestration.Orchestrator, version string, a
 	})
 }
 
+// disconnectVerb names a disconnect, or a destroy, which is a disconnect
+// followed by the steps to delete the repository by hand (P4.10).
+func disconnectVerb(destroy bool) string {
+	if destroy {
+		return "Destroy"
+	}
+	return "Disconnect"
+}
+
 // orgDisconnectPreview says what disconnecting an organisation does, from
 // the plan rein org destroy shows before it asks.
-func orgDisconnectPreview(orchestrator orchestration.Orchestrator, version string, actions *runner, page *template.Template) http.Handler {
+func orgDisconnectPreview(orchestrator orchestration.Orchestrator, version string, actions *runner, page *template.Template, destroy bool) http.Handler {
 	return http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
 		report, err := orchestrator.Status()
 		if err != nil {
@@ -382,7 +403,8 @@ func orgDisconnectPreview(orchestrator orchestration.Orchestrator, version strin
 			return
 		}
 		slug := request.FormValue("slug")
-		view := previewView{frame: frameOf(request, report, version, "Disconnect "+slug, "organizations", actions), Action: "/actions/org-disconnect", Confirm: "Disconnect " + slug, Back: "/organizations/" + url.PathEscape(slug), Busy: actions.runningName()}
+		verb := disconnectVerb(destroy)
+		view := previewView{frame: frameOf(request, report, version, verb+" "+slug, "organizations", actions), Action: "/actions/org-" + strings.ToLower(verb), Confirm: verb + " " + slug, Back: "/organizations/" + url.PathEscape(slug), Busy: actions.runningName()}
 		problem, status := connectedProblem(report, slug)
 		if problem != "" {
 			view.Problem = problem
@@ -397,6 +419,9 @@ func orgDisconnectPreview(orchestrator orchestration.Orchestrator, version strin
 		view.Hidden = []formField{{Name: "slug", Value: slug}}
 		lines := wording.Disconnect(plan)
 		view.Summary = []string{lines[0], "The repository stays where it is; rein never deletes one, and connecting it again brings the organisation back."}
+		if destroy {
+			view.Summary[1] = wording.RepositoryStays(plan.Organization)
+		}
 		if len(plan.ProjectClones) > 0 {
 			view.ItemsHeading = strings.TrimSuffix(lines[1], ":")
 			for _, clonePath := range plan.ProjectClones {
@@ -408,8 +433,10 @@ func orgDisconnectPreview(orchestrator orchestration.Orchestrator, version strin
 }
 
 // orgDisconnectAction disconnects the organisation, as rein org disconnect
-// does, under the machine lock as any change.
-func orgDisconnectAction(orchestrator orchestration.Orchestrator, version string, actions *runner, page *template.Template) http.Handler {
+// does, under the machine lock as any change; a destroy then shows the
+// steps to delete its repository by hand, as rein org destroy prints them,
+// with its settings on the host a link.
+func orgDisconnectAction(orchestrator orchestration.Orchestrator, version string, actions *runner, page *template.Template, destroy bool) http.Handler {
 	return http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
 		report, err := orchestrator.Status()
 		if err != nil {
@@ -417,23 +444,44 @@ func orgDisconnectAction(orchestrator orchestration.Orchestrator, version string
 			return
 		}
 		slug := request.FormValue("slug")
+		verb := disconnectVerb(destroy)
 		problem, status := connectedProblem(report, slug)
-		begin(writer, request, actions, problem, status, "Disconnect "+slug, func(current *run) (done outcome, err error) {
+		begin(writer, request, actions, problem, status, verb+" "+slug, func(current *run) (done outcome, err error) {
 			acting := orchestrator
 			acting.Progress = current.record
-			release, err := lockFor(current, acting, "rein org disconnect "+slug, "")
+			release, err := lockFor(current, acting, "rein org "+strings.ToLower(verb)+" "+slug, "")
 			if err != nil {
 				return joinedOutcome(err)
 			}
 			defer func() { release(err) }()
+			// the organisation as it was, which the destroy's steps name
+			var plan orchestration.DisconnectPlan
+			if destroy {
+				plan, err = acting.PlanDisconnect(slug)
+				if err != nil {
+					return outcome{}, err
+				}
+			}
 			result, err := acting.DisconnectOrganization(slug)
 			if err != nil {
 				return outcome{}, err
 			}
 			lines := wording.Disconnected(slug, result)
-			return outcome{Headline: lines[0], Lines: []outcomeLine{{Text: lines[1]}}}, nil
+			done = outcome{Headline: lines[0], Lines: []outcomeLine{{Text: lines[1]}}, Return: "/organizations", ReturnLabel: "Back to Organisations"}
+			if !destroy {
+				return done, nil
+			}
+			organization := plan.Organization
+			settingsURL := acting.Hosting.RepositorySettingsURL(organization.Owner, organization.Repository)
+			for _, step := range wording.DeletionSteps(organization, settingsURL) {
+				done.Lines = append(done.Lines, outcomeLine{Text: step})
+			}
+			if organization.Owner != "" && organization.Repository != "" {
+				done.Link, done.LinkLabel = settingsURL, "Open its settings on "+wording.HostName(organization.Host)
+			}
+			return done, nil
 		}, func() previewView {
-			return previewView{frame: frameOf(request, report, version, "Disconnect "+slug, "organizations", actions)}
+			return previewView{frame: frameOf(request, report, version, verb+" "+slug, "organizations", actions)}
 		}, page)
 	})
 }

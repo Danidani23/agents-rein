@@ -14,6 +14,7 @@ import (
 
 	"github.com/Danidani23/agents-rein/internal/app/1_orchestration"
 	"github.com/Danidani23/agents-rein/internal/app/2_services/distill"
+	"github.com/Danidani23/agents-rein/internal/app/2_services/machine"
 	"github.com/Danidani23/agents-rein/internal/app/2_services/proposal"
 )
 
@@ -519,3 +520,110 @@ func UseOrganization(slug string) string {
 
 // ConnectOrganization is what connecting an organisation does.
 const ConnectOrganization = "rein clones the organisation's repository, checks that it holds exactly one organisation record, keeps the clone under ~/.rein/orgs/ and adds the organisation to this machine; the first one connected becomes the active one. Connecting takes a snapshot of your agents' local settings into rein's store on this machine, as the record of what was there before rein."
+
+// RepositoryStays is what destroy says of the org repository before it
+// asks: rein never deletes it (D26).
+func RepositoryStays(organization machine.OrganizationRef) string {
+	return repositoryPhrase(organization) + " stays; rein never deletes a repository. The steps to delete it by hand follow."
+}
+
+// repositoryPhrase names the org repository for people: owner/name on the
+// host when the record knows them, the remote otherwise.
+func repositoryPhrase(organization machine.OrganizationRef) string {
+	if organization.Owner == "" || organization.Repository == "" {
+		return "The remote " + organization.Remote
+	}
+	label := HostName(organization.Host)
+	if label == organization.Host {
+		label = "the host"
+	}
+	return "The repository " + organization.Owner + "/" + organization.Repository + " on " + label
+}
+
+// DeletionSteps is what a person does to delete the org repository by
+// hand, since rein never does (D26); settingsURL is the host's page for
+// it.
+func DeletionSteps(organization machine.OrganizationRef, settingsURL string) []string {
+	const afterwards = "Afterwards rein reset machine removes what is left of rein on this machine."
+	if organization.Owner == "" || organization.Repository == "" {
+		return []string{fmt.Sprintf("The remote %s is untouched; delete it where it lives if you want it gone.", organization.Remote), afterwards}
+	}
+	repository := organization.Owner + "/" + organization.Repository
+	return []string{
+		fmt.Sprintf("To delete %s on %s by hand:", repository, HostName(organization.Host)),
+		"  1. Open " + settingsURL,
+		"  2. At the bottom of the page, under Danger Zone, choose Delete this repository.",
+		fmt.Sprintf("  3. Type %s to confirm; %s asks for your password or passkey.", repository, HostName(organization.Host)),
+		afterwards,
+	}
+}
+
+// RecordWritten and RecordRewritten stand behind creating and changing a
+// team or a project record, RegistryWritten behind changing the label
+// registry: each goes to main directly, as the organisation's owner may
+// (D13).
+const (
+	RecordWritten   = "The record is written into the organisation's clone, committed and pushed. If the push is rejected, the clone is put back as the remote has it and nothing changes."
+	RecordRewritten = "The record is rewritten in the organisation's clone, committed and pushed. If the push is rejected, the clone is put back as the remote has it and nothing changes."
+	RegistryWritten = "The registry file is written in the organisation's clone, committed and pushed. If the push is rejected, the clone is put back as the remote has it and nothing changes."
+	// ProjectWritten and ProjectRewritten are the same for a project.
+	ProjectWritten   = RecordWritten + " The fingerprint that binds a clone to the project is added by rein init."
+	ProjectRewritten = RecordRewritten + " Declarations apply by the new labels at the next sync of its clones."
+)
+
+// TeamCreateIntro is what team create makes, before it asks.
+const TeamCreateIntro = "team create adds a team to an organisation: a record in the org repository that projects " +
+	"name as theirs. The record is committed and pushed to main directly, as the organisation's " +
+	"owner may do."
+
+// ProjectCreateIntro is what project create makes, before it asks.
+const ProjectCreateIntro = "project create adds a project to an organisation: a record in the org repository that says " +
+	"which teams it belongs to and what it is, through labels from the registry. The record is " +
+	"committed and pushed to main directly, as the organisation's owner may do. Binding a clone " +
+	"to the project is rein init, later."
+
+// LabelCategoryExplanation is what a label category is, when one is added.
+const LabelCategoryExplanation = "A category groups values a project picks from, such as language or kind. Declarations apply by category:value, so a new category is a new way to say which projects a declaration is for."
+
+// TeamCreated is what team create did.
+func TeamCreated(result orchestration.CreateTeamResult) []string {
+	return []string{fmt.Sprintf("created team %s (%s) in %s", result.Slug, result.Name, result.Organization), "record: " + result.RelativePath + ", pushed to main"}
+}
+
+// TeamEdited is what team edit did.
+func TeamEdited(result orchestration.EditTeamResult) []string {
+	return []string{fmt.Sprintf("changed team %s (%s) in %s: description", result.Slug, result.Name, result.Organization), "record: " + result.RelativePath + ", pushed to main"}
+}
+
+// ProjectCreated is what project create did.
+func ProjectCreated(result orchestration.CreateProjectResult) []string {
+	return []string{fmt.Sprintf("created project %s (%s) in %s for the team(s) %s", result.Slug, result.Name, result.Organization, strings.Join(result.Teams, ", ")), "record: " + result.RelativePath + ", pushed to main"}
+}
+
+// ProjectEdited is what project edit did.
+func ProjectEdited(result orchestration.EditProjectResult) []string {
+	return []string{fmt.Sprintf("changed project %s (%s) in %s: %s", result.Slug, result.Name, result.Organization, strings.Join(result.Changed, ", ")), "record: " + result.RelativePath + ", pushed to main"}
+}
+
+// LabelRegistryEdited is what label add, remove or set did.
+func LabelRegistryEdited(operation orchestration.LabelOperation, result orchestration.LabelRegistryResult) []string {
+	var done string
+	switch {
+	case operation == orchestration.LabelAdd && result.CreatedCategory:
+		done = fmt.Sprintf("created the category %s with %s:%s in %s", result.Category, result.Category, result.Value, result.Organization)
+	case operation == orchestration.LabelAdd:
+		done = fmt.Sprintf("added %s:%s to the registry of %s", result.Category, result.Value, result.Organization)
+	case operation == orchestration.LabelRemove:
+		done = fmt.Sprintf("removed %s:%s from the registry of %s", result.Category, result.Value, result.Organization)
+	default:
+		required, multiple := "optional", "one value per project"
+		if result.Required {
+			required = "required"
+		}
+		if result.Multiple {
+			multiple = "several values per project"
+		}
+		done = fmt.Sprintf("the category %s in %s is %s, %s", result.Category, result.Organization, required, multiple)
+	}
+	return []string{done, "registry: " + result.RelativePath + ", pushed to main"}
+}

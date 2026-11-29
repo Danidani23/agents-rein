@@ -14,7 +14,7 @@
     {{end}}
   </ul>
   {{end}}
-  {{if .Outcome.Link}}<div class="buttons"><a class="button" href="{{.Outcome.Link}}" target="_blank" rel="noopener" data-open-link>{{.Outcome.LinkLabel}}</a></div>{{end}}
+  {{if or .Outcome.Link .Outcome.Return}}<div class="buttons">{{if .Outcome.Link}}<a class="button" href="{{.Outcome.Link}}" target="_blank" rel="noopener" data-open-link>{{.Outcome.LinkLabel}}</a>{{end}}{{if .Outcome.Return}}<a class="button secondary" href="{{.Outcome.Return}}">{{.Outcome.ReturnLabel}}</a>{{end}}</div>{{end}}
   {{if .Outcome.Next}}<p class="next">Next: {{.Outcome.Next}}</p>{{end}}
   {{else}}
   <form method="post" action="/run/cancel" class="confirm">

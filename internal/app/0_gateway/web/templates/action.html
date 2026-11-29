@@ -16,11 +16,15 @@
   <form method="post" action="{{.Action}}" class="confirm">
     {{range .Hidden}}<input type="hidden" name="{{.Name}}" value="{{.Value}}">
     {{end}}
-    {{range $input := .Inputs}}<label class="field"><span class="field-label">{{$input.Label}}</span>
+    {{range $input := .Inputs}}{{if $input.Boxes}}<fieldset class="field"><legend class="field-label">{{$input.Label}}</legend>
+      {{if $input.Note}}<span class="muted">{{$input.Note}}</span>{{end}}
+      {{range $input.Boxes}}<label class="option"><input type="{{if $input.Several}}checkbox{{else}}radio{{end}}" name="{{$input.Name}}" value="{{.Value}}"{{if .Checked}} checked{{end}}> {{.Label}}{{if .Note}} <span class="muted">· {{.Note}}</span>{{end}}</label>
+      {{end}}</fieldset>
+    {{else}}<label class="field"><span class="field-label">{{$input.Label}}</span>
       {{if $input.Options}}<select name="{{$input.Name}}">{{range $input.Options}}<option value="{{.}}"{{if eq . $input.Value}} selected{{end}}>{{.}}</option>{{end}}</select>
       {{else}}<input type="text" name="{{$input.Name}}" value="{{$input.Value}}"{{if $input.Suggestions}} list="{{$input.Name}}-suggestions"{{end}}>{{if $input.Suggestions}}<datalist id="{{$input.Name}}-suggestions">{{range $input.Suggestions}}<option value="{{.}}">{{end}}</datalist>{{end}}{{end}}
       {{if $input.Note}}<span class="muted">{{$input.Note}}</span>{{end}}</label>
-    {{end}}
+    {{end}}{{end}}
     {{range .Options}}<label class="option"><input type="checkbox" name="{{.Name}}"> {{.Label}}</label>
     {{end}}
     {{range .Choices}}<label class="option"><input type="radio" name="{{.Name}}" value="{{.Value}}"{{if .Checked}} checked{{end}}{{if .Disabled}} disabled{{end}}> {{.Label}}{{if .Note}} <span class="muted">· {{.Note}}</span>{{end}}</label>

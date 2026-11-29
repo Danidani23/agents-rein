@@ -44,9 +44,10 @@ type formField struct {
 }
 
 // formInput is a question the CLI asks on a terminal that the developer
-// answers in the form: a menu of Options when it has them, else a line of
-// text with Suggestions to pick from; Value is what it starts with, Note
-// what is taken when it is left empty.
+// answers in the form: a menu of Options when it has them, a group of
+// Boxes when its few answers each need a word, several of them ticked when
+// Several, else a line of text with Suggestions to pick from; Value is
+// what it starts with, Note what is taken when it is left empty.
 type formInput struct {
 	Name        string
 	Label       string
@@ -54,6 +55,8 @@ type formInput struct {
 	Note        string
 	Options     []string
 	Suggestions []string
+	Boxes       []formChoice
+	Several     bool
 }
 
 // formOption is a box for one of the CLI's flags.
