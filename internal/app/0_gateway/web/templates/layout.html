@@ -33,13 +33,21 @@
     {{if .InWindow}}<a href="/confirmations"{{if eq .Current "confirmations"}} aria-current="page"{{end}}>{{if .Waiting}}<span class="dot" aria-label="waiting"></span>{{end}}Confirmations{{if .Waiting}} ({{.Waiting}}){{end}}</a>{{end}}
     <span class="version">{{.Version}}</span>
   </nav>
-  <main>
-    <h1>{{.Title}}</h1>
+  <div class="page">
+    <div class="action-bar">
+      <h1>{{.Title}}</h1>
+      {{if .Actions}}<div class="actions" role="toolbar" aria-label="What can be done on this page">
+        {{range .Actions}}<a class="action{{if .UndoesWork}} undoes-work{{end}}" href="{{.Link}}" aria-label="{{.Label}}: {{.Hint}}" data-hint="{{.Hint}}">{{icon .Icon}}<span>{{.Label}}</span></a>
+        {{end}}
+      </div>{{end}}
+    </div>
+    <main>
 {{if .Problem}}    <p class="notice">{{.Problem}}.</p>
 {{end}}{{template "content" .}}
     {{if .InWindow}}<p class="page-note">Shown by rein's app, the background process of this machine; Quit rein in its menu ends it.</p>
     {{else}}<p class="page-note">Served from this machine at 127.0.0.1 by <code>rein ui</code>; Ctrl-C in its terminal stops it.</p>{{end}}
-  </main>
+    </main>
+  </div>
 </div>
 </body>
 </html>

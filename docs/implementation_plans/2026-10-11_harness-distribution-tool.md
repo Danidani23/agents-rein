@@ -493,9 +493,13 @@ committed instead of gitignored (D4).
   macOS lists it under System Settings, General, Login Items, where it is turned off
   ([SMAppService](https://developer.apple.com/documentation/servicemanagement/smappservice)).
   P7.1.
-- ✅ **D65 — Every page has an Actions menu.** Decided 2026-10-30 by the user. It lists what
-  can be done on the page as a whole, each entry the workflow or service method the CLI calls
-  (D58, D60); what concerns one row, such as Sync on one project, stays on the row. P7.5.
+- ✅ **D65 — Every page has an action bar.** Decided 2026-10-30 by the user, the bar in place
+  of a dropdown the same day (Q60 a). A bar under the top bar, in view while the page
+  scrolls, holds the page's title and, as buttons, what can be done on the page as a whole,
+  each the workflow or service method the CLI calls (D58, D60); a page without an action of
+  its own shows its title alone, so every page has the same frame. What concerns one row,
+  such as Sync on one project, stays on the row. Turned down: an Actions dropdown beside the
+  title, which hides what can be done until it is opened. P7.5.
 - ✅ **D46 — The page offers every command a person runs, through one pattern.** Decided
   2026-10-27 by the user (Q14 R1, Q15, Q16 G2). Each command becomes a form asking what the
   CLI asks, a preview of what will change, a confirmation, its steps as they run with a
@@ -2493,6 +2497,8 @@ at login, checked by you in the app.
   `~/Applications/Rein.app`, registers (`startsAtLogin`), so `task app:try` never adds a dev
   build to your login items; Linux and Windows register nothing until P6.5 fixes where their
   packages install the app; on macOS the login item still opens the window, as P6.3 notes.
+  Your check now covers the menu bar menu only (Q59 a, 2026-10-30): a dev build never
+  registers, so the login item is checked with P6.5's real install.
 - ✅ **P7.2 — Accounts.** [EXECUTED] The state keeps accounts, its version raised so an
   earlier rein refuses it, today's logins moved in as GitHub accounts (D19, D61). `rein account
   add`, `account list` and `account remove`, `rein login [account]` and `rein logout
@@ -2550,7 +2556,23 @@ at login, checked by you in the app.
   each is at hand; the label is a red rectangle, which is how macOS draws a coloured label,
   not a round badge. Checked here: the gate, the app's vet for macOS and Windows and its
   bundle. Not checked: the menu bar, which you accepted on 2026-10-30.
-- 🟢 **P7.5 — The Actions menu.** [PENDING] One per page, in its heading (D65).
+- ✅ **P7.5 — The action bar.** [EXECUTED] One bar on every page, under the top bar
+  (D65).
+
+  Built 2026-10-30, accepted by you on 2026-11-28 (V1.1: the squares, their icons and hints
+  in the window). A page sets the frame's `Actions`; the
+  layout shows the title and, under it, the actions in a bar that stays at the top while the
+  page scrolls: each a square with its icon, from `icons/` through the template function
+  `icon`, drawn inline so it takes the theme's colour, its short name, and its hint on hover
+  and keyboard focus, wrapping onto a second line in a narrow window (Q62 a). This machine
+  holds Update, in a browser only, and Reset, drawn apart as one that undoes work
+  (`pageAction.UndoesWork`); Accounts holds Add account; Projects holds Sync all; their
+  buttons left the pages. Sync, Distill and Reset project stay on each clone's section, Log
+  in, Log out and Remove on each account's row. Notifications, Confirmations, the previews and
+  the run show their title alone. Deviations: first built as an Actions dropdown beside the title, replaced the same
+  day by the bar (Q60 a), whose buttons became squares with icons (Q62 a); the four icons are
+  Lucide's, version 1.57.0, copied with its licence into `icons/`, no module added. Checked
+  here: the gate and the window's tests.
 
 ## Open points
 
@@ -3242,3 +3264,18 @@ writes is read from the next session on, not in the same one.
   commit.
 - (2026-10-30) D61 to D65 decided (Q52 a, Q53 a, Q54 a, Q56 a, Q57 a, Q58 a, and the account
   as a filter in place of Q55 b's profile); P7 added and approved, P7.1 to P7.5.
+- (2026-10-30) P7.1 to P7.5 built, waiting for your check in the app: the start at login,
+  accounts with their CLI commands and page, the Notifications list with the account filter,
+  the red count in the menu bar and the window's menu, and an Actions menu per page. `task
+  rein:check` green after each item, the app vetted for macOS and Windows and bundled. Left
+  for you: `task app:try`, then the checks each item names; the commits after that.
+- (2026-10-30) Q59 a: P7.1's login item is checked with P6.5's install. Q60 a: P7.5's
+  Actions dropdown replaced by an action bar under the top bar on every page, D65 reworded.
+  `task rein:check` green. Left for you: the check of the bar in the app.
+- (2026-10-30) Accepted by you ("things look okay for this stage of development"): P6.4, P5.1,
+  P5.2, P5.5, P5.6, P4.8, P4.4 and P7.1 to P7.4, marked done and cut as one commit each, the
+  login note moved back under P4.8 from under P5's heading; `task rein:check` green on each
+  commit's tree. Q62 a: P7.5's actions became squares with an icon, a short name and a hint
+  on hover and focus, under the title; `task rein:check` green. Q63 a: P4.7 becomes the
+  Organisations page, next after your check of the squares. Left for you: the commits, then
+  the squares in the app.

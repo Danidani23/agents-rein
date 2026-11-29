@@ -6,6 +6,7 @@ import (
 	"net/url"
 	"slices"
 	"strconv"
+	"strings"
 
 	"github.com/Danidani23/agents-rein/internal/app/1_orchestration"
 	"github.com/Danidani23/agents-rein/internal/app/2_services/machine"
@@ -35,6 +36,9 @@ type frame struct {
 	ChosenAccount  string
 	// Notifications counts what needs you, on every account (D63).
 	Notifications int
+	// Actions are what can be done on the page as a whole, the buttons of
+	// its action bar (D65); a page without one shows its title alone.
+	Actions []pageAction
 	// Problem says why the address asks for something this machine does
 	// not have.
 	Problem string
@@ -51,6 +55,18 @@ type frame struct {
 	organization machine.OrganizationRef
 	userLogin    string
 	query        url.Values
+}
+
+// pageAction is one square of a page's action bar (D65, Q62 a): its icon,
+// the short name under it, the hint shown on hover and focus, the preview
+// it leads to, where the action is confirmed as its command is, and
+// whether it undoes work, which draws it apart.
+type pageAction struct {
+	Icon       string
+	Label      string
+	Hint       string
+	Link       string
+	UndoesWork bool
 }
 
 // choice is one entry of a menu: what it shows, where it leads, a note
@@ -70,8 +86,9 @@ type switchView struct {
 }
 
 // templateFunctions are what the templates call: switchOf builds a menu,
-// chosenOf names the entry of a menu shown now.
+// chosenOf names the entry of a menu shown now, icon draws an icon.
 var templateFunctions = template.FuncMap{
+	"icon": iconOf,
 	"switchOf": func(label string, chosen string, choices []choice) switchView {
 		return switchView{Label: label, Chosen: chosen, Choices: choices}
 	},
@@ -83,6 +100,17 @@ var templateFunctions = template.FuncMap{
 		}
 		return ""
 	},
+}
+
+// iconOf is the icon of that name from icons/, Lucide's (ISC licence,
+// beside them), drawn inline so it takes the text's colour and hidden from
+// screen readers, which read the action's name; "" for a name not there.
+func iconOf(name string) template.HTML {
+	content, err := assets.ReadFile("icons/" + name + ".svg")
+	if err != nil {
+		return ""
+	}
+	return template.HTML(strings.Replace(string(content), "<svg", `<svg aria-hidden="true"`, 1))
 }
 
 // frameOf reads the choice from the request: the organisation named, or

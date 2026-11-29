@@ -305,9 +305,9 @@ func TestTheMachinesActions(t *testing.T) {
 		page, _ := serveProjects(t)
 		client, root := signIn(t, page)
 		_, body := get(t, client, root)
-		containsAll(t, body, `href="/actions/update">Update rein</a>`)
+		containsAll(t, body, `href="/actions/update"`)
 		handler, _ := windowOf(t)
-		if visit(handler, http.MethodGet, "/actions/update", nil).Code != http.StatusNotFound || strings.Contains(visit(handler, http.MethodGet, "/", nil).Body.String(), "Update rein") {
+		if visit(handler, http.MethodGet, "/actions/update", nil).Code != http.StatusNotFound || strings.Contains(visit(handler, http.MethodGet, "/", nil).Body.String(), `href="/actions/update"`) {
 			t.Fatalf("the window offers an update")
 		}
 	})

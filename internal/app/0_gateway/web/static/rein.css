@@ -238,6 +238,95 @@ h1 {
   letter-spacing: -0.01em;
 }
 
+/* The action bar: the page's title, and under it what can be done on the
+   page as a whole (D65), each a square with its icon and short name and a
+   hint on hover and focus (Q62 a), in view while the page scrolls. */
+
+.page {
+  min-width: 0;
+}
+
+.action-bar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: grid;
+  gap: 10px;
+  padding: 14px 32px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.action {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: 88px;
+  min-height: 66px;
+  padding: 8px 6px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.action svg {
+  width: 22px;
+  height: 22px;
+}
+
+.action:hover,
+.action:focus-visible {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  text-decoration: none;
+}
+
+/* one that undoes work, such as a reset, is drawn apart */
+.action.undoes-work {
+  color: var(--failed);
+}
+
+.action.undoes-work:hover,
+.action.undoes-work:focus-visible {
+  border-color: var(--failed);
+  background: var(--code-background);
+}
+
+.action[data-hint]:hover::after,
+.action[data-hint]:focus-visible::after {
+  content: attr(data-hint);
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 20;
+  width: max-content;
+  max-width: 260px;
+  padding: 6px 10px;
+  border-radius: 7px;
+  background: var(--text);
+  color: var(--surface);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.4;
+  text-align: left;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.18);
+  pointer-events: none;
+}
+
 section {
   background: var(--surface);
   border: 1px solid var(--border);
@@ -624,6 +713,10 @@ section > p.muted {
     margin: 0 0 0 auto;
     padding: 0 4px;
     white-space: nowrap;
+  }
+
+  .action-bar {
+    padding: 10px 16px;
   }
 
   main {

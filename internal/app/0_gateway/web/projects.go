@@ -28,6 +28,9 @@ func projectsPage(orchestrator orchestration.Orchestrator, version string, actio
 			return
 		}
 		view := projectsView{frame: frameOf(request, report, version, "Projects", "projects", actions), LoggedIn: len(report.Logins) > 0}
+		if view.LoggedIn && len(report.Clones) > 0 {
+			view.Actions = []pageAction{{Icon: "refresh-cw", Label: "Sync all", Hint: "Sync every project clone on this machine with its organisation", Link: "/actions/sync?all=on"}}
+		}
 		if !view.LoggedIn || view.Problem != "" || view.ChosenOrganization == "" {
 			render(writer, page, view, statusOf(view.frame))
 			return

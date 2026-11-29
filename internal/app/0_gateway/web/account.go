@@ -22,6 +22,7 @@ func accountsPage(orchestrator orchestration.Orchestrator, version string, actio
 			return
 		}
 		view := accountsView{frame: frameOf(request, report, version, "Accounts", "accounts", actions)}
+		view.Actions = []pageAction{{Icon: "user-plus", Label: "Add account", Hint: "Add an account on GitHub to this machine; you approve it on GitHub's page", Link: "/actions/account-add"}}
 		for _, account := range report.Accounts {
 			view.Accounts = append(view.Accounts, accountRow{Login: account.Login, Host: wording.HostName(account.Host), LoggedIn: account.LoggedIn, Reason: account.Reason, Organizations: strings.Join(account.Organizations, ", ")})
 		}

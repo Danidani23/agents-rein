@@ -1,6 +1,7 @@
 package web
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/Danidani23/agents-rein/internal/app/1_orchestration"
@@ -54,4 +55,28 @@ func TestTheNotificationsAndTheAccountFilter(t *testing.T) {
 		_, body = get(t, client, root+"?account=Danidani23")
 		containsAll(t, body, `<a href="/projects?account=Danidani23&amp;org=dani&amp;project=shop">shop</a>`)
 	})
+}
+
+func TestEachPageHasItsActionBar(t *testing.T) {
+	page, _ := serveProjects(t, "Danidani23")
+	client, root := signIn(t, page)
+	for _, example := range []struct {
+		path    string
+		squares []string
+	}{
+		{"", []string{`<a class="action" href="/actions/update" aria-label="Update: Update rein to its latest release" data-hint="Update rein to its latest release">`, "lucide-download", "<span>Update</span>", `<a class="action undoes-work" href="/actions/reset-machine"`, "lucide-rotate-ccw", "<span>Reset</span>"}},
+		{"accounts", []string{`<a class="action" href="/actions/account-add"`, "lucide-user-plus", "<span>Add account</span>"}},
+		{"projects?project=shop", []string{`<a class="action" href="/actions/sync?all=on"`, "lucide-refresh-cw", "<span>Sync all</span>"}},
+	} {
+		_, body := get(t, client, root+example.path)
+		// each square's icon is drawn inline and left to the name for a screen reader
+		containsAll(t, body, append([]string{`<div class="action-bar">`, `<div class="actions" role="toolbar"`, `<svg aria-hidden="true"`}, example.squares...)...)
+	}
+	// a page without an action of its own shows its title alone in the bar
+	_, body := get(t, client, root+"notifications")
+	_, bar, found := strings.Cut(body, `<div class="action-bar">`)
+	bar, _, _ = strings.Cut(bar, "</div>")
+	if !found || !strings.Contains(bar, "<h1>Notifications</h1>") || strings.Contains(bar, `class="actions"`) {
+		t.Errorf("the Notifications page's action bar should hold its title alone, got %q", bar)
+	}
 }

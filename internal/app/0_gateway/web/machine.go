@@ -26,6 +26,11 @@ func machinePage(orchestrator orchestration.Orchestrator, version string, action
 			return
 		}
 		shown := frameOf(request, report, version, "This machine", "machine", actions)
+		// the app's window is a build of its own, which a release of rein does not replace
+		if !shown.InWindow {
+			shown.Actions = append(shown.Actions, pageAction{Icon: "download", Label: "Update", Hint: "Update rein to its latest release", Link: "/actions/update"})
+		}
+		shown.Actions = append(shown.Actions, pageAction{Icon: "rotate-ccw", Label: "Reset", Hint: "Reset this machine: put every project back and forget rein's state; your accounts stay", Link: "/actions/reset-machine", UndoesWork: true})
 		view := machineViewOf(orchestration.FilterByAccount(report, shown.ChosenAccount), shown)
 		record, err := orchestrator.Findings.Load()
 		if err != nil {

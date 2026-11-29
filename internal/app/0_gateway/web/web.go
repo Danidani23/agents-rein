@@ -29,7 +29,7 @@ import (
 
 // assets are the templates and the stylesheet, built into the binary.
 //
-//go:embed templates static
+//go:embed templates static icons
 var assets embed.FS
 
 // Page is rein ui for one run: the port it listens on, the token the
