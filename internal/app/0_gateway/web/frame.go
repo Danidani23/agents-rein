@@ -22,9 +22,14 @@ type frame struct {
 	Title   string
 	Current string
 	Version string
-	// MachineLink, OrganizationsLink, ProjectsLink, AccountsLink,
-	// AgentsLink and NotificationsLink are the menu's entries, the choice
-	// carried.
+	// LoggedIn says whether an account of this machine is logged in;
+	// without one, the menu's entries other than Home are inactive and the
+	// top bar shows no menus (D68).
+	LoggedIn bool
+	// HomeLink, MachineLink, OrganizationsLink, ProjectsLink,
+	// AccountsLink, AgentsLink and NotificationsLink are the menu's
+	// entries, the choice carried.
+	HomeLink            string
 	MachineLink         string
 	OrganizationsLink   string
 	ProjectsLink        string
@@ -120,7 +125,7 @@ func iconOf(name string) template.HTML {
 // the active one; the account named, or every account.
 func frameOf(request *http.Request, report orchestration.StatusReport, version string, title string, current string, actions *runner) frame {
 	query := request.URL.Query()
-	shown := frame{Title: title, Current: current, Version: version, query: query, InWindow: actions.confirmations != nil, Waiting: len(actions.confirmations.list())}
+	shown := frame{Title: title, Current: current, Version: version, LoggedIn: anyLoggedIn(report), query: query, InWindow: actions.confirmations != nil, Waiting: len(actions.confirmations.list())}
 	latest := actions.latest()
 	if latest != nil {
 		shown.RunName, shown.RunActive = latest.Name, !latest.isFinished()
@@ -128,7 +133,8 @@ func frameOf(request *http.Request, report orchestration.StatusReport, version s
 	notifications := orchestration.NotificationsOf(report, actions.confirmations.Waiting())
 	shown.Notifications = len(notifications)
 	carried := carry(query, "org", "account")
-	shown.MachineLink = link("/", carried)
+	shown.HomeLink = link("/", carried)
+	shown.MachineLink = link("/machine", carried)
 	shown.OrganizationsLink = link("/organizations", carried)
 	shown.ProjectsLink = link("/projects", carried)
 	shown.AccountsLink = link("/accounts", carried)

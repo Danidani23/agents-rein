@@ -520,6 +520,31 @@ committed instead of gitignored (D4).
   action bar creates and connects one, each row uses or disconnects it, and each leads to its
   own page with its teams, projects and labels, later its declarations (P4.5). The table
   leaves This machine. P4.7, reshaped.
+- ✅ **D68 — Home first, and nothing else until an account is logged in.** Decided 2026-11-01
+  by the user (Q70 a, Q71 a, Q72 a). Home is the first menu entry and where the logo leads;
+  This machine moves to its own address. While no account of this machine is logged in, none
+  added or every one logged out, Home shows only the way in, a login per host for the first
+  account or one per account to log in again, every other menu entry is inactive and every
+  other page leads back to Home; only what a login and a waiting command need stay open, the
+  run that shows the host's code and the window's confirmations. With one account logged in
+  and another logged out, the window works and Notifications names the logged-out one (D63).
+  Logged in, Home counts what rein knows, each count leading to the page that lists it, under
+  the account filter (D62): what needs you, the accounts, the organisations, their teams and
+  projects, the declarations their repositories hold by kind, the proposals waiting and the
+  agents installed. Every count reads this machine's state and the organisations' clones as
+  they are, never the network. Turned down: counting what sync wrote into the clones (Q72 b),
+  which This machine shows per project; keeping This machine and Agents open while logged out
+  (Q71 b), since `rein status` and `rein reset machine` stay in the terminal. P7.7.
+- ✅ **D69 — The next release is v2.0.0, cut once the six items waiting for your check are in.**
+  Decided 2026-11-18 by the user (Q77 a, Q78 b). `org create` and `org connect` took `--login`
+  until v1.3.0 and take `--account` since the accounts (D61); the rename is marked as breaking
+  in a commit of its own, so `reinctl release` raises the major version. Turned down: keeping
+  `--login` as a hidden deprecated alias for a v1.4.0 (Q78 a); releasing main now, the six
+  items in a later release (Q77 b). The release waits for P7.5, P4.9, P7.6, P4.7, P4.10 and
+  P7.7 to be checked in the app and committed, and for an upgrade from v1.3.0 tried in a
+  scratch home, since the first start moves the state, the ledger and the snapshots into the
+  encrypted store (P6.2) and v1.3.0 reads none of them afterwards. It ships the CLI alone;
+  the app follows with P6.5. P7.8.
 - ✅ **D46 — The page offers every command a person runs, through one pattern.** Decided
   2026-10-27 by the user (Q14 R1, Q15, Q16 G2). Each command becomes a form asking what the
   CLI asks, a preview of what will change, a confirmation, its steps as they run with a
@@ -2689,6 +2714,35 @@ at login, checked by you in the app.
   would show Cursor as installed; a Cursor editor without its CLI shows as not installed.
   Checked here: the gate, the adapter over a PATH holding one command, the query, the CLI and
   the page; on Windows the adapter's test names its command `codex.exe` (2026-11-18).
+- ✅ **P7.7 — Home, and the login before everything else.** [EXECUTED] Added 2026-11-01
+  (D68). Home at `/`, the logo and the first menu entry leading to it; This machine at
+  `/machine`, with the release's and the check's links that named `/`. A gate in front of
+  every route sends each request to Home while no account is logged in, except Home, the
+  stylesheet, the login and the account's adding, the run page and the confirmations; the
+  menu shows the other entries inactive and the top bar no filters. Logged in, Home's tiles
+  count from `Status`, `DescribeOrganization` and `ListDeclarations`, each a link.
+
+  Built 2026-11-01, accepted by you on 2026-11-28 (V1.6: Home, its tiles, and the login
+  before everything else). `home.go` holds Home and the gate,
+  `behindLogin`, in front of every route of both the browser's `rein ui` and the window; Home
+  without an account offers a login per host from the list Add account shows (D61), GitLab
+  named as planned, and with every account logged out one login per account with why it is
+  out. The declarations counted are the five kinds the org repository's catalogue holds:
+  rules, skills, hooks, permissions and tool servers. The app's first start on a machine
+  without an account opens Home, where it opened Accounts. Deviations: the window's
+  confirmations stay open while no account is logged in, since `rein reset machine` needs no
+  login and waits on them; the refusals "not logged in" of the clone's actions and of propose,
+  and the notices of This machine, Organisations and Projects that named the way in, are gone,
+  since the gate leads such a request to Home first. Checked here: the gate over every page
+  and an action, the open addresses, both ways in, an account added from Home, the counts
+  under the account filter, the window's confirmations.
+- 🟢 **P7.8 — Release v2.0.0.** [PENDING] Added 2026-11-18 (D69). Done in this order: the
+  rename of `--login` marked as breaking, in the commit that notes it in
+  [commands](../commands.md); P7.5, P4.9, P7.6, P4.7, P4.10 and P7.7 checked in the app and
+  committed; an upgrade from v1.3.0's release tried in a scratch home, the organisations,
+  clones, ledger and snapshots v1.3.0 wrote found again by this build in the encrypted store;
+  then `task rein:release` (you), GitHub's check green on that commit. Its notes say the app
+  is not part of it (P6.5).
 
 ## Open points
 
@@ -3408,3 +3462,12 @@ writes is read from the next session on, not in the same one.
   registry and destroy changed from an organisation's page, their sentences shared with the
   CLI through `wording`. `task rein:check` green. Left for you: `task app:try`, then the checks
   P7.5, P4.9, P7.6, P4.7 and P4.10 name; the commits after that.
+- (2026-11-01) D68 decided (Q70 a, Q71 a, Q72 a). P7.7 built, waiting for your check in the
+  app: Home, and the login before everything else. `task rein:check` green. Left for you:
+  `task app:try`, then the checks P7.5, P4.9, P7.6, P4.7, P4.10 and P7.7 name; the commits
+  after that.
+- (2026-11-18) GitHub's Windows job green again: the lock test waits for the go command running
+  it, not pid 1 (9ed6aa2); the macOS app folders join with a slash on every system and the
+  notifications test writes its folders as the system does (9060be1). The agents adapter's
+  test names its command `codex.exe` on Windows, folded into P7.6. D69 decided (Q77 a, Q78 b);
+  P7.8 added, the release of v2.0.0.

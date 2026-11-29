@@ -11,7 +11,7 @@
 </head>
 <body{{if .InWindow}} data-window="true"{{end}}>
 <header class="bar">
-  <a class="brand" href="{{.MachineLink}}">
+  <a class="brand" href="{{.HomeLink}}">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="/static/rein-mark-dark.svg">
       <img src="/static/rein-mark.svg" alt="" width="28" height="28">
@@ -19,18 +19,28 @@
     <span>Agents Rein</span>
   </a>
   <div class="switches">
-    {{if .OrganizationChoices}}{{template "switch" (switchOf "Organisation" .ChosenOrganization .OrganizationChoices)}}{{end}}
-    {{if .AccountChoices}}{{template "switch" (switchOf "Account" (chosenOf .AccountChoices) .AccountChoices)}}{{end}}
+    {{if .LoggedIn}}{{if .OrganizationChoices}}{{template "switch" (switchOf "Organisation" .ChosenOrganization .OrganizationChoices)}}{{end}}
+    {{if .AccountChoices}}{{template "switch" (switchOf "Account" (chosenOf .AccountChoices) .AccountChoices)}}{{end}}{{end}}
   </div>
 </header>
 <div class="shell">
   <nav class="menu" aria-label="Pages">
+    <a href="{{.HomeLink}}"{{if eq .Current "home"}} aria-current="page"{{end}}>Home</a>
+    {{if .LoggedIn}}
     <a href="{{.MachineLink}}"{{if eq .Current "machine"}} aria-current="page"{{end}}>This machine</a>
     <a href="{{.OrganizationsLink}}"{{if eq .Current "organizations"}} aria-current="page"{{end}}>Organisations</a>
     <a href="{{.ProjectsLink}}"{{if eq .Current "projects"}} aria-current="page"{{end}}>Projects</a>
     <a href="{{.NotificationsLink}}"{{if eq .Current "notifications"}} aria-current="page"{{end}}>Notifications{{if .Notifications}} <span class="count" aria-label="{{.Notifications}} need you">{{.Notifications}}</span>{{end}}</a>
     <a href="{{.AccountsLink}}"{{if eq .Current "accounts"}} aria-current="page"{{end}}>Accounts</a>
     <a href="{{.AgentsLink}}"{{if eq .Current "agents"}} aria-current="page"{{end}}>Agents</a>
+    {{else}}
+    <span class="inactive" aria-disabled="true" title="Log in on Home first">This machine</span>
+    <span class="inactive" aria-disabled="true" title="Log in on Home first">Organisations</span>
+    <span class="inactive" aria-disabled="true" title="Log in on Home first">Projects</span>
+    <span class="inactive" aria-disabled="true" title="Log in on Home first">Notifications</span>
+    <span class="inactive" aria-disabled="true" title="Log in on Home first">Accounts</span>
+    <span class="inactive" aria-disabled="true" title="Log in on Home first">Agents</span>
+    {{end}}
     {{if .RunName}}<a href="/run" class="run-link"{{if eq .Current "run"}} aria-current="page"{{end}}>{{if .RunActive}}<span class="dot" aria-label="running"></span>{{end}}{{.RunName}}</a>{{end}}
     {{if .InWindow}}<a href="/confirmations"{{if eq .Current "confirmations"}} aria-current="page"{{end}}>{{if .Waiting}}<span class="dot" aria-label="waiting"></span>{{end}}Confirmations{{if .Waiting}} ({{.Waiting}}){{end}}</a>{{end}}
     <span class="version">{{.Version}}</span>

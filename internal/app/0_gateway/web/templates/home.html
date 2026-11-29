@@ -1,0 +1,39 @@
+{{define "content"}}
+{{if not .LoggedIn}}
+<section>
+  <h2>Log in</h2>
+  {{if .LoggedOut}}
+  <p>Every account on this machine is logged out. rein acts as one of them; log one in again to go on.</p>
+  <ul class="logins">
+    {{range .LoggedOut}}<li><form method="post" action="/actions/login" class="inline"><input type="hidden" name="account" value="{{.Login}}"><button type="submit">Log in as {{.Login}}</button></form> <span class="muted">on {{.Host}} · {{.Reason}}</span></li>
+    {{end}}
+  </ul>
+  {{else}}
+  <p>rein acts as your account on a host. The host shows a code; you enter it on its page and approve the Agents Rein app, and the token stays in your keychain.</p>
+  <ul class="logins">
+    {{range .Hosts}}<li>{{if .Disabled}}<span class="muted">{{.Label}} · {{.Note}}</span>{{else}}<form method="post" action="/actions/account-add" class="inline"><input type="hidden" name="host" value="{{.Value}}"><button type="submit">Log in with {{.Label}}</button></form>{{end}}</li>
+    {{end}}
+  </ul>
+  {{end}}
+</section>
+{{else}}
+<section>
+  <h2>What rein knows</h2>
+  <div class="tiles">
+    {{range .Counts}}{{template "tile" .}}{{end}}
+  </div>
+</section>
+
+<section>
+  <h2>Declarations</h2>
+  <div class="tiles">
+    {{range .Declarations}}{{template "tile" .}}{{end}}
+  </div>
+  <p class="muted">What the organisations' repositories hold at every level, as their clones on this machine have them.</p>
+  {{range .Problems}}<p class="warning">{{.}}</p>{{end}}
+</section>
+{{end}}
+{{end}}
+
+{{define "tile"}}<a class="tile{{if .NeedsYou}} needs-you{{end}}" href="{{.Link}}"><span class="tile-count">{{.Count}}</span><span class="tile-label">{{.Label}}</span>{{if .Detail}}<span class="tile-detail">{{.Detail}}</span>{{end}}</a>
+{{end}}

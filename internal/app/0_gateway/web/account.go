@@ -56,12 +56,16 @@ func accountAddPreview(orchestrator orchestration.Orchestrator, version string, 
 		}
 		view := previewView{frame: frameOf(request, report, version, "Add account", "accounts", actions), Action: "/actions/account-add", Confirm: "Log in to add", Back: "/accounts", Busy: actions.runningName()}
 		view.Summary = []string{"rein asks the host for a code; you enter it on the host's page and approve the Agents Rein app, and the account you approve as is added to this machine, its token in your keychain."}
-		view.Choices = []formChoice{
-			{Name: "host", Value: "github", Label: "GitHub", Note: "github.com", Checked: true},
-			{Name: "host", Value: "gitlab", Label: "GitLab", Note: "planned, not yet supported", Disabled: true},
-		}
+		view.Choices = hosts
 		render(writer, page, view, http.StatusOK)
 	})
+}
+
+// hosts are the hosts an account is added on, as rein account add lists
+// them (D61), for Add account and for Home's way in.
+var hosts = []formChoice{
+	{Name: "host", Value: "github", Label: "GitHub", Note: "github.com", Checked: true},
+	{Name: "host", Value: "gitlab", Label: "GitLab", Note: "planned, not yet supported", Disabled: true},
 }
 
 // accountAddAction adds an account, as rein account add does (D58): the

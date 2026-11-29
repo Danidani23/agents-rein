@@ -212,6 +212,14 @@ body {
   font-weight: 500;
 }
 
+/* while no account is logged in, every entry but Home (D68) */
+.menu .inactive {
+  padding: 7px 12px;
+  color: var(--muted);
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
 .menu .version {
   margin-top: auto;
   padding: 12px 12px 0;
@@ -756,6 +764,69 @@ section > p.muted {
   font-size: 13px;
 }
 
+/* Home: the ways in while no account is logged in, then the counts, a
+   tile each leading to the page that lists them (D68). */
+
+.logins {
+  display: grid;
+  gap: 10px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.logins li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px;
+}
+
+.tile {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--text);
+}
+
+.tile:hover {
+  border-color: var(--accent);
+  text-decoration: none;
+}
+
+.tile-count {
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.tile-label {
+  font-weight: 500;
+}
+
+.tile-detail {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.tile.needs-you {
+  border-color: var(--badge);
+}
+
+.tile.needs-you .tile-count {
+  color: var(--badge);
+}
+
 /* On a narrow screen the menu becomes a row under the top bar. */
 
 @media (max-width: 760px) {
@@ -779,7 +850,8 @@ section > p.muted {
     border-bottom: 1px solid var(--border);
   }
 
-  .menu a {
+  .menu a,
+  .menu .inactive {
     white-space: nowrap;
   }
 

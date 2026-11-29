@@ -98,7 +98,7 @@ func (orchestrator Orchestrator) Check(request CheckRequest) (CheckResult, error
 				}
 				for _, placement := range placed {
 					if !services.Placements.TargetExists(placement) {
-						found = append(found, machine.Finding{Kind: machine.FindingPlacement, Subject: placement.Path, Detail: "what it points at is gone: " + placement.Target, Page: "/"})
+						found = append(found, machine.Finding{Kind: machine.FindingPlacement, Subject: placement.Path, Detail: "what it points at is gone: " + placement.Target, Page: "/machine"})
 					}
 				}
 				return nil

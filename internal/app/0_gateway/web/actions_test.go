@@ -142,12 +142,12 @@ func TestAnActionIsRefusedOutsideWhatThisMachineHas(t *testing.T) {
 			t.Fatalf("confirm: status %d, run %+v", response.StatusCode, page.actions.latest())
 		}
 	})
-	t.Run("without a login", func(t *testing.T) {
+	t.Run("without a login, it leads to Home and runs nothing", func(t *testing.T) {
 		page, orchestrator := serveProjects(t)
 		client, root := signIn(t, page)
-		response, body := post(t, client, root, "actions/sync", url.Values{"folder": {cloneOf(t, orchestrator)}})
-		if response.StatusCode != http.StatusForbidden || !strings.Contains(body, "Log in on This machine") || page.actions.latest() != nil {
-			t.Fatalf("status %d body %q", response.StatusCode, body)
+		response, _ := post(t, client, root, "actions/sync", url.Values{"folder": {cloneOf(t, orchestrator)}})
+		if response.StatusCode != http.StatusSeeOther || response.Header.Get("Location") != "/" || page.actions.latest() != nil {
+			t.Fatalf("status %d location %q", response.StatusCode, response.Header.Get("Location"))
 		}
 	})
 	t.Run("a form from another origin", func(t *testing.T) {
@@ -171,14 +171,14 @@ func TestTheCheckInThePages(t *testing.T) {
 	t.Run("this machine shows what the check found, and the clone what concerns it", func(t *testing.T) {
 		page, orchestrator := serveProjects(t, "Danidani23")
 		client, root := signIn(t, page)
-		_, body := get(t, client, root)
+		_, body := get(t, client, root+"machine")
 		containsAll(t, body, "What the check found", "The check has not run yet")
 		folder := cloneOf(t, orchestrator)
 		_, err := orchestrator.Findings.Keep([]machine.Finding{{Kind: machine.FindingBehind, Subject: folder, Detail: "dani changed on GitHub since this clone's last sync", Page: "/projects?org=dani&project=shop"}}, true)
 		if err != nil {
 			t.Fatalf("keep: %v", err)
 		}
-		_, body = get(t, client, root)
+		_, body = get(t, client, root+"machine")
 		containsAll(t, body, "behind", `<a href="/projects?org=dani&amp;project=shop">dani changed on GitHub since this clone&#39;s last sync</a>`, "Checked ")
 		_, body = get(t, client, root+"projects?org=dani&project=shop")
 		containsAll(t, body, `<p class="notice">dani changed on GitHub since this clone&#39;s last sync</p>`, "Automatic sync: off, turn it on")
@@ -276,7 +276,7 @@ func TestLoginAndLogoutFromThePage(t *testing.T) {
 
 func TestTheMachinesActions(t *testing.T) {
 	t.Run("reset this machine shows what it does as the CLI says it, then resets", func(t *testing.T) {
-		page, orchestrator := serveProjects(t)
+		page, orchestrator := serveProjects(t, "Danidani23")
 		client, root := signIn(t, page)
 		_, body := get(t, client, root+"actions/reset-machine")
 		containsAll(t, body, "reset machine is reset project for everything", "- forget 1 organisations and delete their clones under", "Reset this machine")
@@ -288,7 +288,7 @@ func TestTheMachinesActions(t *testing.T) {
 		}
 	})
 	t.Run("a provider's key is removed after its preview; one not kept is said so", func(t *testing.T) {
-		page, orchestrator := serveProjects(t)
+		page, orchestrator := serveProjects(t, "Danidani23")
 		client, root := signIn(t, page)
 		err := orchestrator.Credentials.StoreKey("DEEPSEEK_API_KEY", "sk-test")
 		if err != nil {
@@ -302,12 +302,12 @@ func TestTheMachinesActions(t *testing.T) {
 		containsAll(t, body, "DEEPSEEK_API_KEY is not in your keychain")
 	})
 	t.Run("update is offered in a browser, never in the app's window", func(t *testing.T) {
-		page, _ := serveProjects(t)
+		page, _ := serveProjects(t, "Danidani23")
 		client, root := signIn(t, page)
-		_, body := get(t, client, root)
+		_, body := get(t, client, root+"machine")
 		containsAll(t, body, `href="/actions/update"`)
 		handler, _ := windowOf(t)
-		if visit(handler, http.MethodGet, "/actions/update", nil).Code != http.StatusNotFound || strings.Contains(visit(handler, http.MethodGet, "/", nil).Body.String(), `href="/actions/update"`) {
+		if visit(handler, http.MethodGet, "/actions/update", nil).Code != http.StatusNotFound || strings.Contains(visit(handler, http.MethodGet, "/machine", nil).Body.String(), `href="/actions/update"`) {
 			t.Fatalf("the window offers an update")
 		}
 	})

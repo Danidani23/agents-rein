@@ -152,9 +152,14 @@ func openLink(open func(link string) error) http.Handler {
 	})
 }
 
-// routesOf is every page and action, with the runner of the actions; the
-// window's routes, when confirmations is set, also the confirmations.
+// routesOf is every page and action behind the login (D68), with the
+// runner of the actions; the window's routes, when confirmations is set,
+// also the confirmations.
 func routesOf(orchestrator orchestration.Orchestrator, version string, interrupt Interrupt, confirmations *Confirmations) (http.Handler, *runner, error) {
+	homeTemplate, err := template.New("layout.html").Funcs(templateFunctions).ParseFS(assets, "templates/layout.html", "templates/home.html")
+	if err != nil {
+		return nil, nil, err
+	}
 	machineTemplate, err := template.New("layout.html").Funcs(templateFunctions).ParseFS(assets, "templates/layout.html", "templates/machine.html")
 	if err != nil {
 		return nil, nil, err
@@ -206,7 +211,8 @@ func routesOf(orchestrator orchestration.Orchestrator, version string, interrupt
 		routes.Handle("GET /confirmations", confirmationsPage(orchestrator, version, actions, confirmationsTemplate))
 		routes.Handle("POST /confirmations/answer", answerConfirmation(orchestrator, version, actions, confirmationsTemplate))
 	}
-	routes.Handle("GET /{$}", machinePage(orchestrator, version, actions, machineTemplate))
+	routes.Handle("GET /{$}", homePage(orchestrator, version, actions, homeTemplate))
+	routes.Handle("GET /machine", machinePage(orchestrator, version, actions, machineTemplate))
 	routes.Handle("GET /projects", projectsPage(orchestrator, version, actions, projectsTemplate))
 	routes.Handle("GET /accounts", accountsPage(orchestrator, version, actions, accountsTemplate))
 	routes.Handle("GET /agents", agentsPage(orchestrator, version, actions, agentsTemplate))
@@ -269,7 +275,7 @@ func routesOf(orchestrator orchestration.Orchestrator, version string, interrupt
 	routes.Handle("GET /run", runPage(orchestrator, version, actions, runTemplate))
 	routes.Handle("GET /run/events", runEvents(actions))
 	routes.Handle("POST /run/cancel", cancelRun(actions))
-	return routes, actions, nil
+	return behindLogin(orchestrator, routes), actions, nil
 }
 
 // Address is what the browser opens: the page's root with the token, which

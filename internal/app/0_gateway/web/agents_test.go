@@ -5,6 +5,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/Danidani23/agents-rein/internal/adapters/fake"
 	"github.com/Danidani23/agents-rein/internal/app/1_orchestration"
@@ -16,7 +17,7 @@ func TestTheAgentsPage(t *testing.T) {
 		home := t.TempDir()
 		state := fake.NewState()
 		state.Current.Accounts = fake.Accounts("Danidani23")
-		services := orchestration.NewServices(home, &fake.Host{Login: "Danidani23"}, &fake.Repository{}, state, fake.NewDocuments(), []ports.Agent{&fake.Agent{Present: true, HomePath: t.TempDir(), HarnessFormat: "claude-code"}}, &fake.Judge{Unavailable: "no judge"}, &fake.Lock{}, &fake.Keychain{}, &fake.Releases{Latest_: ports.Release{Version: "v0.1.0"}}, "v0.1.0", filepath.Join(home, "bin", "rein"))
+		services := orchestration.NewServices(home, &fake.Host{Login: "Danidani23"}, &fake.Repository{}, state, fake.NewDocuments(), []ports.Agent{&fake.Agent{Present: true, HomePath: t.TempDir(), HarnessFormat: "claude-code"}}, &fake.Judge{Unavailable: "no judge"}, &fake.Lock{}, &fake.Keychain{Tokens: map[string]ports.Token{"Danidani23": {Login: "Danidani23", AccessToken: "token", ExpiresAt: time.Now().Add(time.Hour)}}}, &fake.Releases{Latest_: ports.Release{Version: "v0.1.0"}}, "v0.1.0", filepath.Join(home, "bin", "rein"))
 		services.Catalogue = &fake.Catalogue{Agents: []ports.KnownAgent{{Name: "cursor", Title: "Cursor", Command: "agent"}, {Name: "fake-agent", Title: "Fake", Command: "fake", Installed: true}}}
 		handler, err := Window(orchestration.New(services), "v0.1.0", Interrupt{}, WindowParts{})
 		if err != nil {

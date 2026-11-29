@@ -25,7 +25,7 @@ func resetMachinePreview(orchestrator orchestration.Orchestrator, version string
 			http.Error(writer, err.Error(), http.StatusInternalServerError)
 			return
 		}
-		view := previewView{frame: frameOf(request, report, version, "Reset this machine", "machine", actions), Action: "/actions/reset-machine", Confirm: "Reset this machine", Back: "/", Busy: actions.runningName()}
+		view := previewView{frame: frameOf(request, report, version, "Reset this machine", "machine", actions), Action: "/actions/reset-machine", Confirm: "Reset this machine", Back: "/machine", Busy: actions.runningName()}
 		view.Summary = []string{wording.ResetMachineExplanation}
 		view.ItemsHeading = "What it does"
 		view.Items = wording.ResetMachine(plan)[1:]
@@ -86,7 +86,7 @@ func updatePreview(orchestrator orchestration.Orchestrator, version string, acti
 			http.Error(writer, err.Error(), http.StatusInternalServerError)
 			return
 		}
-		view := previewView{frame: frameOf(request, report, version, "Update rein", "machine", actions), Action: "/actions/update", Confirm: "Update rein", Back: "/", Busy: actions.runningName()}
+		view := previewView{frame: frameOf(request, report, version, "Update rein", "machine", actions), Action: "/actions/update", Confirm: "Update rein", Back: "/machine", Busy: actions.runningName()}
 		plan, err := orchestrator.PlanUpdate()
 		if err != nil {
 			view.Problem = err.Error()
@@ -136,7 +136,7 @@ func keyRemovePreview(orchestrator orchestration.Orchestrator, version string, a
 			return
 		}
 		name := request.FormValue("name")
-		view := previewView{frame: frameOf(request, report, version, "Remove "+name, "machine", actions), Action: "/actions/key-remove", Confirm: "Remove the key", Back: "/", Busy: actions.runningName()}
+		view := previewView{frame: frameOf(request, report, version, "Remove "+name, "machine", actions), Action: "/actions/key-remove", Confirm: "Remove the key", Back: "/machine", Busy: actions.runningName()}
 		if _, found := orchestrator.Credentials.Key(name); !found {
 			view.Problem = name + " is not in your keychain"
 			render(writer, page, view, http.StatusNotFound)

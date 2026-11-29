@@ -108,15 +108,12 @@ type actionTarget struct {
 }
 
 // targetOf reads the request's folder, or all, and refuses what this
-// machine does not have or a developer not logged in; status is what the
-// refusal answers with.
+// machine does not have; status is what the refusal answers with. A
+// developer not logged in never reaches it (D68).
 func targetOf(orchestrator orchestration.Orchestrator, request *http.Request, allowAll bool) (target actionTarget, problem string, status int, err error) {
 	target.report, err = orchestrator.Status()
 	if err != nil {
 		return actionTarget{}, "", 0, err
-	}
-	if len(target.report.Logins) == 0 {
-		return target, "not logged in; Log in on This machine, which opens GitHub's device flow", http.StatusForbidden, nil
 	}
 	if allowAll && request.FormValue("all") == "on" {
 		target.all = true

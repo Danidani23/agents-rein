@@ -1,7 +1,5 @@
 {{define "content"}}
-{{if not .LoggedIn}}
-<p class="notice">Not logged in. Run <code>rein login</code> in a terminal; it opens the GitHub device flow.</p>
-{{else if not .OrganizationChoices}}
+{{if not .OrganizationChoices}}
 <p class="empty">No organisation connected. <code>rein org create</code> creates one, <code>rein org connect &lt;remote&gt;</code> connects one that exists.</p>
 {{else if and (not .Problem) (not .Projects)}}
 <p class="empty">No project in {{.ChosenOrganization}} yet. <code>rein project create</code> adds one.</p>

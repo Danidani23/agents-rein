@@ -54,7 +54,7 @@ func NotificationsOf(report StatusReport, waiting []ports.Confirmation) []Notifi
 		notifications = append(notifications, Notification{Kind: NotificationConfirmation, Account: accountOfFolder(report, asked.Folder), Subject: asked.Command, Detail: "from " + asked.Caller + " in " + asked.Folder + ", waiting for your confirmation", Page: "/confirmations", Since: asked.Asked})
 	}
 	if report.Release != "" {
-		notifications = append(notifications, Notification{Kind: NotificationRelease, Subject: "rein " + report.Release, Detail: fmt.Sprintf("rein %s is out; this is %s", report.Release, report.Version), Page: "/"})
+		notifications = append(notifications, Notification{Kind: NotificationRelease, Subject: "rein " + report.Release, Detail: fmt.Sprintf("rein %s is out; this is %s", report.Release, report.Version), Page: "/machine"})
 	}
 	for _, finding := range report.Findings {
 		if finding.Kind == machine.FindingSynced || finding.Kind == machine.FindingLoggedOut {

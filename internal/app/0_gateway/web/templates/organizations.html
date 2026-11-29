@@ -1,7 +1,5 @@
 {{define "content"}}
-{{if not .LoggedIn}}
-<p class="notice">Not logged in. Add your account on <a href="{{.AccountsLink}}">Accounts</a>; it opens GitHub's device flow.</p>
-{{else if .Organizations}}
+{{if .Organizations}}
 <section>
   <div class="table-scroll">
     <table>

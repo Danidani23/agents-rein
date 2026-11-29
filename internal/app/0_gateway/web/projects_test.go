@@ -153,12 +153,13 @@ func TestTheProjectsPageListsEveryProjectAndOpensOnOneClonedHere(t *testing.T) {
 }
 
 func TestTheProjectsPageNamesWhatItCannotShow(t *testing.T) {
-	t.Run("without a login, the way in", func(t *testing.T) {
+	t.Run("without a login, Home", func(t *testing.T) {
 		page, _ := serveProjects(t)
 		client, root := signIn(t, page)
-		_, body := get(t, client, root+"projects?project=shop")
-		containsAll(t, body, "rein login")
-		containsNone(t, body, "<code>style</code>")
+		response, _ := get(t, client, root+"projects?project=shop")
+		if response.StatusCode != http.StatusSeeOther || response.Header.Get("Location") != "/" {
+			t.Fatalf("status %d location %q", response.StatusCode, response.Header.Get("Location"))
+		}
 	})
 	for _, unknown := range []struct {
 		query    string

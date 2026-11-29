@@ -49,10 +49,10 @@ func TestTheNotificationsAndTheAccountFilter(t *testing.T) {
 		containsAll(t, body, "Nothing needs you on Danidani23")
 	})
 	t.Run("This machine shows one account's organisations and projects", func(t *testing.T) {
-		_, body := get(t, client, root+"?account=Second")
+		_, body := get(t, client, root+"machine?account=Second")
 		containsAll(t, body, `<span class="muted">none connected</span>`)
 		containsNone(t, body, "<td>dani</td>")
-		_, body = get(t, client, root+"?account=Danidani23")
+		_, body = get(t, client, root+"machine?account=Danidani23")
 		containsAll(t, body, `<a href="/projects?account=Danidani23&amp;org=dani&amp;project=shop">shop</a>`)
 	})
 }
@@ -64,7 +64,7 @@ func TestEachPageHasItsActionBar(t *testing.T) {
 		path    string
 		squares []string
 	}{
-		{"", []string{`<a class="action" href="/actions/update" aria-label="Update: Update rein to its latest release" data-hint="Update rein to its latest release">`, "lucide-download", "<span>Update</span>", `<a class="action undoes-work" href="/actions/reset-machine"`, "lucide-rotate-ccw", "<span>Reset</span>"}},
+		{"machine", []string{`<a class="action" href="/actions/update" aria-label="Update: Update rein to its latest release" data-hint="Update rein to its latest release">`, "lucide-download", "<span>Update</span>", `<a class="action undoes-work" href="/actions/reset-machine"`, "lucide-rotate-ccw", "<span>Reset</span>"}},
 		{"accounts", []string{`<a class="action" href="/actions/account-add"`, "lucide-user-plus", "<span>Add account</span>"}},
 		{"projects?project=shop", []string{`<a class="action" href="/actions/sync?all=on"`, "lucide-refresh-cw", "<span>Sync all</span>"}},
 	} {

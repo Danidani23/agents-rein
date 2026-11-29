@@ -1,8 +1,4 @@
 {{define "content"}}
-{{if not .Accounts}}
-<p class="notice">No account on this machine yet. <a href="{{.AccountsLink}}">Add your account</a> first: rein acts as it.</p>
-{{end}}
-
 <section>
   <h2>What the check found</h2>
   {{if .Findings}}

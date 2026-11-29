@@ -73,9 +73,6 @@ var resolutionNotes = []struct{ resolution, note string }{
 // clone of this machine, and that clone; problem says why it is not one,
 // and status what the refusal answers with.
 func pendingIn(report orchestration.StatusReport, proposalPath string) (pending orchestration.PendingProposal, clone orchestration.CloneStatus, problem string, status int) {
-	if len(report.Logins) == 0 {
-		return pending, clone, "not logged in; Log in on This machine, which opens GitHub's device flow", http.StatusForbidden
-	}
 	for _, entry := range report.Pending {
 		if entry.Path != proposalPath {
 			continue

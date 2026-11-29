@@ -23,12 +23,10 @@ func organizationsPage(orchestrator orchestration.Orchestrator, version string, 
 			http.Error(writer, err.Error(), http.StatusInternalServerError)
 			return
 		}
-		view := organizationsView{frame: frameOf(request, report, version, "Organisations", "organizations", actions), LoggedIn: len(report.Logins) > 0}
-		if view.LoggedIn {
-			view.Actions = []pageAction{
-				{Icon: "plus", Label: "Create", Hint: "Create an organisation: its repository on GitHub, main protected, connected to this machine", Link: "/actions/org-create"},
-				{Icon: "link", Label: "Connect", Hint: "Connect an organisation whose repository exists", Link: "/actions/org-connect"},
-			}
+		view := organizationsView{frame: frameOf(request, report, version, "Organisations", "organizations", actions)}
+		view.Actions = []pageAction{
+			{Icon: "plus", Label: "Create", Hint: "Create an organisation: its repository on GitHub, main protected, connected to this machine", Link: "/actions/org-create"},
+			{Icon: "link", Label: "Connect", Hint: "Connect an organisation whose repository exists", Link: "/actions/org-connect"},
 		}
 		for _, organization := range orchestration.FilterByAccount(report, view.ChosenAccount).Organizations {
 			view.Organizations = append(view.Organizations, organizationRowOf(orchestrator, report, organization))
@@ -40,7 +38,6 @@ func organizationsPage(orchestrator orchestration.Orchestrator, version string, 
 // organizationsView is what the Organisations page shows in its frame.
 type organizationsView struct {
 	frame
-	LoggedIn      bool
 	Organizations []organizationRow
 }
 

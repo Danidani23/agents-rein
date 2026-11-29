@@ -219,7 +219,7 @@ func windowWith(t *testing.T, openLink func(link string) error) (http.Handler, *
 	home := t.TempDir()
 	state := fake.NewState()
 	state.Current.Accounts = fake.Accounts("Danidani23")
-	services := orchestration.NewServices(home, &fake.Host{Login: "Danidani23"}, &fake.Repository{}, state, fake.NewDocuments(), []ports.Agent{&fake.Agent{Present: true, HomePath: t.TempDir()}}, &fake.Judge{Unavailable: "no judge"}, &fake.Lock{}, &fake.Keychain{}, &fake.Releases{Latest_: ports.Release{Version: "v0.1.0"}}, "v0.1.0", filepath.Join(home, "bin", "rein"))
+	services := orchestration.NewServices(home, &fake.Host{Login: "Danidani23"}, &fake.Repository{}, state, fake.NewDocuments(), []ports.Agent{&fake.Agent{Present: true, HomePath: t.TempDir()}}, &fake.Judge{Unavailable: "no judge"}, &fake.Lock{}, &fake.Keychain{Tokens: map[string]ports.Token{"Danidani23": {Login: "Danidani23", AccessToken: "token", ExpiresAt: time.Now().Add(time.Hour)}}}, &fake.Releases{Latest_: ports.Release{Version: "v0.1.0"}}, "v0.1.0", filepath.Join(home, "bin", "rein"))
 	asked := &Confirmations{}
 	handler, err := Window(orchestration.New(services), "v0.1.0", Interrupt{}, WindowParts{Confirmations: asked, OpenLink: openLink})
 	if err != nil {
@@ -374,7 +374,7 @@ func TestTheAppWindowAsksForConfirmations(t *testing.T) {
 func TestTheMachinePageShowsWhatStatusReports(t *testing.T) {
 	page := servePage(t, true)
 	client, root := signIn(t, page)
-	response, body := get(t, client, root)
+	response, body := get(t, client, root+"machine")
 	if response.StatusCode != http.StatusOK || !strings.HasPrefix(response.Header.Get("Content-Type"), "text/html") {
 		t.Fatalf("status %d type %q", response.StatusCode, response.Header.Get("Content-Type"))
 	}
@@ -395,20 +395,11 @@ func TestTheMachinePageShowsWhatStatusReports(t *testing.T) {
 	}
 }
 
-func TestTheMachinePageWithoutALoginNamesTheWayIn(t *testing.T) {
-	page := servePage(t, false)
-	client, root := signIn(t, page)
-	_, body := get(t, client, root)
-	if !strings.Contains(body, `No account on this machine yet. <a href="/accounts">Add your account</a> first`) {
-		t.Fatalf("the page without a login offers no way in: %q", body)
-	}
-}
-
 func TestThePageHasTheFrameWithTheLogoTheNameAndTheMenu(t *testing.T) {
 	page := servePage(t, true)
 	client, root := signIn(t, page)
 	_, body := get(t, client, root)
-	for _, expected := range []string{"Agents Rein", `src="/static/rein-mark.svg"`, `srcset="/static/rein-mark-dark.svg"`, `<nav class="menu"`, `href="/" aria-current="page"`, "This machine", `href="/projects"`, "Projects", "v0.1.0"} {
+	for _, expected := range []string{"Agents Rein", `src="/static/rein-mark.svg"`, `srcset="/static/rein-mark-dark.svg"`, `<a class="brand" href="/">`, `<nav class="menu"`, `<a href="/" aria-current="page">Home</a>`, `<a href="/machine">This machine</a>`, `href="/projects"`, "Projects", "v0.1.0"} {
 		if !strings.Contains(body, expected) {
 			t.Errorf("the frame lacks %q", expected)
 		}
