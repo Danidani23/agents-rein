@@ -669,6 +669,63 @@ button.secondary,
   color: var(--muted);
 }
 
+/* a running step turns, in place of the terminal's dots (D70) */
+.steps li.running::before {
+  content: "";
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 8px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  vertical-align: -1px;
+  animation: step-turns 0.8s linear infinite;
+}
+
+@keyframes step-turns {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .steps li.running::before {
+    animation: none;
+  }
+}
+
+/* the code a login asks for, a step of its own: large, with Copy and Open
+   GitHub beside it (D70) */
+.steps li.code {
+  padding: 8px 0;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.device-code {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 8px 0 6px 20px;
+  font: 400 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+.device-code .code-value {
+  padding: 6px 14px;
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font: 600 28px/1.2 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  letter-spacing: 0.12em;
+}
+
+.steps li.code .detail {
+  font-weight: 400;
+}
+
 .steps .done {
   color: var(--done);
 }

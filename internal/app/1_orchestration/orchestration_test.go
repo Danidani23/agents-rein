@@ -2096,7 +2096,8 @@ func TestLogin(t *testing.T) {
 				detail = event
 			}
 		}
-		if detail.Step != "asking GitHub for a code" || !strings.Contains(detail.Note, "enter the code ABCD-1234") || detail.Link == "" {
+		// the code also comes as a field of its own, which the page shows as its own step (D70)
+		if detail.Step != "asking GitHub for a code" || !strings.Contains(detail.Note, "enter the code ABCD-1234") || detail.Link == "" || detail.Code != "ABCD-1234" || detail.CodeExpiresAt.IsZero() {
 			t.Fatalf("detail %+v", detail)
 		}
 		if len(fixture.lock.Holders) != 1 || fixture.lock.Holders[0].Command != "rein login, keeping the token of Danidani23" || fixture.lock.Released != 1 {

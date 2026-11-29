@@ -34,6 +34,11 @@ type ProgressEvent struct {
 	// Link is the address a detail points the developer to, such as
 	// GitHub's page for the login code.
 	Link string
+	// Code is what a detail asks the developer to type on the page Link
+	// names, such as GitHub's login code, valid until CodeExpiresAt; the
+	// page shows it as a step of its own (D70).
+	Code          string
+	CodeExpiresAt time.Time
 }
 
 // Step is one activity of a workflow with its compensation. Do performs it;

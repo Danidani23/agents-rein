@@ -73,9 +73,9 @@ func deviceFlow(ctx context.Context, orchestrator Orchestrator, holder ports.Loc
 	if ctx == nil {
 		ctx = context.Background()
 	}
-	report := func(step string, note string, link string) {
+	report := func(event ProgressEvent) {
 		if orchestrator.Progress != nil {
-			orchestrator.Progress(ProgressEvent{Kind: ProgressDetail, Step: step, Note: note, Link: link})
+			orchestrator.Progress(event)
 		}
 	}
 	var code ports.DeviceCode
@@ -90,7 +90,7 @@ func deviceFlow(ctx context.Context, orchestrator Orchestrator, holder ports.Loc
 				if err != nil {
 					return err
 				}
-				report(asking, fmt.Sprintf("open %s and enter the code %s; it is valid until %s", code.VerificationURI, code.UserCode, code.ExpiresAt.Local().Format("15:04")), code.VerificationURI)
+				report(ProgressEvent{Kind: ProgressDetail, Step: asking, Note: fmt.Sprintf("open %s and enter the code %s; it is valid until %s", code.VerificationURI, code.UserCode, code.ExpiresAt.Local().Format("15:04")), Link: code.VerificationURI, Code: code.UserCode, CodeExpiresAt: code.ExpiresAt})
 				return nil
 			},
 		},
@@ -118,7 +118,7 @@ func deviceFlow(ctx context.Context, orchestrator Orchestrator, holder ports.Loc
 					lockHolder.Command += ", keeping the token of " + token.Login
 					var err error
 					release, err = services.Lock.Acquire(ctx, lockHolder, func(wait ports.LockWait) {
-						report(keeping, "waiting for "+wait.Holder.String(), "")
+						report(ProgressEvent{Kind: ProgressDetail, Step: keeping, Note: "waiting for " + wait.Holder.String()})
 					})
 					if err != nil {
 						return err

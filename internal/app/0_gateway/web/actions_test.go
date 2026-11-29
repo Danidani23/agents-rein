@@ -11,8 +11,10 @@ import (
 	"testing"
 	"time"
 
+	"github.com/Danidani23/agents-rein/internal/adapters/fake"
 	"github.com/Danidani23/agents-rein/internal/app/1_orchestration"
 	"github.com/Danidani23/agents-rein/internal/app/2_services/machine"
+	"github.com/Danidani23/agents-rein/internal/ports"
 )
 
 // post sends a form from the page's own origin, as the browser does.
@@ -200,15 +202,36 @@ func TestTheCheckInThePages(t *testing.T) {
 }
 
 func TestLoginAndLogoutFromThePage(t *testing.T) {
-	t.Run("log in shows GitHub's code with a button to its page, and ends logged in", func(t *testing.T) {
+	t.Run("log in shows GitHub's code as a step of its own, and ends logged in", func(t *testing.T) {
 		page, orchestrator := serveProjects(t)
 		client, root := signIn(t, page)
 		body := runAction(t, page, client, root, "actions/login", url.Values{})
-		containsAll(t, body, "asking GitHub for a code", "enter the code ABCD-1234", `data-open-link>Open</a>`, "logged in as Danidani23; the token is in your keychain")
+		containsAll(t, body, "asking GitHub for a code", `<li class="code" data-key="enter this code on GitHub">`, `<code class="code-value">ABCD-1234</code>`, "logged in as Danidani23; the token is in your keychain")
 		logins, _ := orchestrator.Credentials.Logins()
 		if len(logins) != 1 {
 			t.Fatalf("logins %v", logins)
 		}
+	})
+	t.Run("while the approval waits, the code is a step of its own with Copy and Open GitHub; once ended, the code alone", func(t *testing.T) {
+		home := t.TempDir()
+		approvalWaits := &fake.Host{Login: "Danidani23", Pending: 1 << 30}
+		services := orchestration.NewServices(home, approvalWaits, &fake.Repository{}, fake.NewState(), fake.NewDocuments(), []ports.Agent{&fake.Agent{Present: true, HomePath: t.TempDir()}}, &fake.Judge{Unavailable: "no judge"}, &fake.Lock{}, &fake.Keychain{}, &fake.Releases{Latest_: ports.Release{Version: "v0.1.0"}}, "v0.1.0", filepath.Join(home, "bin", "rein"))
+		handler, err := Window(orchestration.New(services), "v0.1.0", Interrupt{}, WindowParts{})
+		if err != nil {
+			t.Fatalf("window: %v", err)
+		}
+		visit(handler, http.MethodPost, "/actions/account-add", url.Values{"host": {"github"}})
+		body := runPageWith(t, handler, `class="code-value"`)
+		containsAll(t, body, `<li class="done" data-key="asking GitHub for a code">`, `<li class="code" data-key="enter this code on GitHub"><span class="text">enter this code on GitHub</span>`,
+			`<code class="code-value">ABCD-1234</code><button type="button" class="secondary" data-copy="ABCD-1234">Copy</button><a class="button" href="https://github.com/login/device" target="_blank" rel="noopener" data-open-link>Open GitHub</a>`,
+			"type it on GitHub&#39;s page and approve the Agents Rein app; it holds until ", `<li class="running" data-key="waiting for your approval on GitHub"><span class="text">waiting for your approval on GitHub</span>`)
+		// nothing leads to GitHub's page before the code's step
+		beforeTheCode, _, _ := strings.Cut(body, `data-key="enter this code on GitHub"`)
+		containsNone(t, beforeTheCode, "data-open-link")
+		visit(handler, http.MethodPost, "/run/cancel", url.Values{})
+		body = runPageWith(t, handler, `class="headline`)
+		containsAll(t, body, `<code class="code-value">ABCD-1234</code>`)
+		containsNone(t, body, "data-copy", "Open GitHub", "it holds until")
 	})
 	t.Run("log out says what it does first, then deletes the token and keeps the account", func(t *testing.T) {
 		page, orchestrator := serveProjects(t, "Danidani23", "Second")
@@ -235,7 +258,7 @@ func TestLoginAndLogoutFromThePage(t *testing.T) {
 		body = runAction(t, page, client, root, "actions/account-add", url.Values{"host": {"gitlab"}})
 		containsAll(t, body, "gitlab is planned, not yet supported")
 		body = runAction(t, page, client, root, "actions/account-add", url.Values{"host": {"github"}})
-		containsAll(t, body, "enter the code ABCD-1234", "added Danidani23 on GitHub; the token is in your keychain")
+		containsAll(t, body, `<code class="code-value">ABCD-1234</code>`, "added Danidani23 on GitHub; the token is in your keychain")
 		logins, _ := orchestrator.Credentials.Logins()
 		if len(logins) != 1 {
 			t.Fatalf("logins %v", logins)
@@ -334,4 +357,20 @@ func TestDistillFromThePage(t *testing.T) {
 	body = runAction(t, page, client, root, "actions/distill", url.Values{"folder": {cloneOf(t, orchestrator)}})
 	// the fixture's distiller is not there, which the run says, as the CLI does
 	containsAll(t, body, "reading the snapshot", "the distiller")
+}
+
+// runPageWith fetches the window's run page until it holds text.
+func runPageWith(t *testing.T, handler http.Handler, text string) string {
+	t.Helper()
+	deadline := time.Now().Add(5 * time.Second)
+	for {
+		body := visit(handler, http.MethodGet, "/run", nil).Body.String()
+		if strings.Contains(body, text) {
+			return body
+		}
+		if time.Now().After(deadline) {
+			t.Fatalf("the run page never held %q: %s", text, body)
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
 }

@@ -71,7 +71,7 @@ func TestHome(t *testing.T) {
 		page, _ := serveProjects(t)
 		client, root := signIn(t, page)
 		body := runAction(t, page, client, root, "actions/account-add", url.Values{"host": {"github"}})
-		containsAll(t, body, "enter the code ABCD-1234", "added Danidani23 on GitHub")
+		containsAll(t, body, `<code class="code-value">ABCD-1234</code>`, "added Danidani23 on GitHub")
 		_, body = get(t, client, root)
 		containsAll(t, body, "What rein knows", `<a href="/machine">This machine</a>`)
 		response, _ := get(t, client, root+"machine")

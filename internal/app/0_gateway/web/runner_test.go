@@ -1,6 +1,7 @@
 package web
 
 import (
+	"encoding/json"
 	"errors"
 	"net/url"
 	"strings"
@@ -21,6 +22,23 @@ func TestTheRunsStepsStreamToThePage(t *testing.T) {
 		t.Fatalf("type %q", response.Header.Get("Content-Type"))
 	}
 	containsAll(t, body, "event: step\ndata: {", `"kind":"done"`, "event: end\n")
+}
+
+func TestTheStepsAsThePageReceivesThem(t *testing.T) {
+	t.Run("the login's code comes as a step of its own, with the page to type it on and until when", func(t *testing.T) {
+		expiresAt := time.Date(2026, 11, 18, 18, 18, 0, 0, time.Local)
+		streamed := streamedEventOf(orchestration.ProgressEvent{Kind: orchestration.ProgressDetail, Step: "asking GitHub for a code", Note: "open https://github.com/login/device and enter the code C693-B518", Link: "https://github.com/login/device", Code: "C693-B518", CodeExpiresAt: expiresAt})
+		encoded, _ := json.Marshal(streamed)
+		// the page's script reads code, link and hint
+		containsAll(t, string(encoded), `"key":"enter this code on GitHub"`, `"kind":"code"`, `"code":"C693-B518"`, `"link":"https://github.com/login/device"`, `"hint":"type it on GitHub's page and approve the Agents Rein app; it holds until 18:18"`)
+		containsNone(t, string(encoded), `"detail"`)
+	})
+	t.Run("a running step comes without the terminal's dots, since the page turns a spinner", func(t *testing.T) {
+		running := streamedEventOf(orchestration.ProgressEvent{Kind: orchestration.ProgressStarted, Step: "waiting for your approval on GitHub"})
+		if running.Kind != "running" || running.Text != "waiting for your approval on GitHub" {
+			t.Fatalf("running %+v", running)
+		}
+	})
 }
 
 func TestOneActionRunsAtATime(t *testing.T) {

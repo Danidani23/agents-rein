@@ -545,6 +545,15 @@ committed instead of gitignored (D4).
   scratch home, since the first start moves the state, the ledger and the snapshots into the
   encrypted store (P6.2) and v1.3.0 reads none of them afterwards. It ships the CLI alone;
   the app follows with P6.5. P7.8.
+- ✅ **D70 — The login's code is a step of its own, and a running step turns.** Decided
+  2026-11-18 by the user (Q83 a, Q84 a, Q85 a), after a login whose code went unseen: it stood
+  in a small grey sentence under the first step. On the page, the code GitHub gives is its own
+  step between asking for it and waiting for the approval, shown large with Copy and Open
+  GitHub and how long it holds, and only once it has come, so nothing leads to GitHub's page
+  before there is a code to type there; the first step's sentence and its Open go. Every
+  running step shows a spinner in place of its dots. `rein login` in a terminal keeps its line
+  with the code. Turned down: a box above the steps (Q85 a chose the step); the spinner on the
+  login alone (Q83 b). It goes into v2.0.0 (Q84 a). P7.9.
 - ✅ **D46 — The page offers every command a person runs, through one pattern.** Decided
   2026-10-27 by the user (Q14 R1, Q15, Q16 G2). Each command becomes a form asking what the
   CLI asks, a preview of what will change, a confirmation, its steps as they run with a
@@ -2742,7 +2751,23 @@ at login, checked by you in the app.
   committed; an upgrade from v1.3.0's release tried in a scratch home, the organisations,
   clones, ledger and snapshots v1.3.0 wrote found again by this build in the encrypted store;
   then `task rein:release` (you), GitHub's check green on that commit. Its notes say the app
-  is not part of it (P6.5).
+  is not part of it (P6.5). Since D70, P7.9 is a seventh item before the release.
+- ✅ **P7.9 — The login's code as a step of its own, and the spinner.** [EXECUTED] Added
+  2026-11-18 (D70). The login's progress carries the code and until when it holds as fields
+  of their own; the page keys that detail as the step "enter this code on GitHub", drawn on
+  load and live, with Copy and Open GitHub while the login runs and the code alone once it
+  has ended; a running step's line turns.
+
+  Built 2026-11-18. `ProgressEvent` gains `Code` and
+  `CodeExpiresAt`, which the login fills beside its sentence, so `rein login` in a terminal
+  prints what it printed; the web gateway keys that detail as the step `enter this code on
+  GitHub` with the line under it, "type it on GitHub's page and approve the Agents Rein app;
+  it holds until HH:MM", so the page and its script draw the same; Copy uses the clipboard
+  API and falls back to a selected field where the webview refuses it; the spinner is the
+  stylesheet's alone and stands still where the system asks for less motion. The undoing of a
+  step loses its dots as well. Checked here: the code's step while the approval waits, with
+  nothing before it leading to GitHub, the code alone once the login ended, and the live
+  event the script reads.
 
 ## Open points
 

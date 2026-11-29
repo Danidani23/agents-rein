@@ -255,6 +255,11 @@ type stepLine struct {
 	Text    string
 	Note    string
 	Details []detailLine
+	// Code, Link and Hint are the code step's: what to type, the page to
+	// type it on, and where and until when (D70).
+	Code string
+	Link string
+	Hint string
 }
 
 // detailLine is what a running step says once, with the address it points
@@ -272,7 +277,14 @@ type streamedEvent struct {
 	Detail string `json:"detail,omitempty"`
 	Link   string `json:"link,omitempty"`
 	Note   string `json:"note,omitempty"`
+	Code   string `json:"code,omitempty"`
+	Hint   string `json:"hint,omitempty"`
 }
+
+// codeStep is the step the page makes of a code the developer types, such
+// as GitHub's login code, between asking for it and waiting for the
+// approval (D70); the terminal prints the code under the step that asked.
+const codeStep = "enter this code on GitHub"
 
 // streamedEventOf words an event as the CLI prints it and keys it by its
 // step, an undoing by the step it undoes.
@@ -284,15 +296,19 @@ func streamedEventOf(event orchestration.ProgressEvent) streamedEvent {
 	case orchestration.ProgressFailed:
 		return streamedEvent{Key: event.Step, Kind: "failed", Text: "✗ " + event.Step + ": " + event.Error}
 	case orchestration.ProgressUndoing:
-		return streamedEvent{Key: "undo " + event.Step, Kind: "running", Text: "↩ undoing " + event.Step + " …"}
+		return streamedEvent{Key: "undo " + event.Step, Kind: "running", Text: "↩ undoing " + event.Step}
 	case orchestration.ProgressUndone:
 		return streamedEvent{Key: "undo " + event.Step, Kind: "undone", Text: "↩ undone " + event.Step + " (" + elapsed + ")"}
 	case orchestration.ProgressDetail:
+		if event.Code != "" {
+			return streamedEvent{Key: codeStep, Kind: "code", Text: codeStep, Code: event.Code, Link: event.Link, Hint: "type it on GitHub's page and approve the Agents Rein app; it holds until " + event.CodeExpiresAt.Local().Format("15:04")}
+		}
 		return streamedEvent{Key: event.Step, Kind: "detail", Detail: event.Note, Link: event.Link}
 	case orchestration.ProgressNote:
 		return streamedEvent{Key: event.Step, Kind: "note", Note: event.Note}
 	}
-	return streamedEvent{Key: event.Step, Kind: "running", Text: event.Step + " …"}
+	// the page draws a spinner before a running step, in place of the terminal's dots
+	return streamedEvent{Key: event.Step, Kind: "running", Text: event.Step}
 }
 
 // stepsOf folds the events into one line per step, as the page shows them
@@ -313,6 +329,9 @@ func stepsOf(events []orchestration.ProgressEvent) []stepLine {
 			lines[position].Details = append(lines[position].Details, detailLine{Text: streamed.Detail, Link: streamed.Link})
 		case "note":
 			lines[position].Note = streamed.Note
+		case "code":
+			lines[position].Kind, lines[position].Text = streamed.Kind, streamed.Text
+			lines[position].Code, lines[position].Link, lines[position].Hint = streamed.Code, streamed.Link, streamed.Hint
 		default:
 			lines[position].Kind, lines[position].Text = streamed.Kind, streamed.Text
 		}

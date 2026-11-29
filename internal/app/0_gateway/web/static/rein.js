@@ -31,10 +31,48 @@
     return line;
   }
 
+  // the code a login asks for, as a step of its own: the code large, Copy
+  // and Open GitHub, and where and until when to type it (D70)
+  function codeOf(event) {
+    var box = document.createElement("div");
+    box.className = "device-code";
+    var value = document.createElement("code");
+    value.className = "code-value";
+    value.textContent = event.code;
+    var copy = document.createElement("button");
+    copy.type = "button";
+    copy.className = "secondary";
+    copy.dataset.copy = event.code;
+    copy.textContent = "Copy";
+    var open = document.createElement("a");
+    open.className = "button";
+    open.href = event.link;
+    open.target = "_blank";
+    open.rel = "noopener";
+    open.dataset.openLink = "";
+    open.textContent = "Open GitHub";
+    box.appendChild(value);
+    box.appendChild(copy);
+    box.appendChild(open);
+    var hint = document.createElement("div");
+    hint.className = "detail muted";
+    hint.textContent = event.hint;
+    var both = document.createDocumentFragment();
+    both.appendChild(box);
+    both.appendChild(hint);
+    return both;
+  }
+
   var source = new EventSource("/run/events?from=" + encodeURIComponent(run.dataset.from));
   source.addEventListener("step", function (message) {
     var event = JSON.parse(message.data);
     var line = lineOf(event.key);
+    if (event.kind === "code") {
+      line.className = "code";
+      line.querySelector(".text").textContent = event.text;
+      line.appendChild(codeOf(event));
+      return;
+    }
     if (event.kind === "detail") {
       var detail = document.createElement("div");
       detail.className = "detail muted";
@@ -73,6 +111,47 @@
     }, 2000);
   });
 })();
+
+// Copy puts a code on the clipboard; where the clipboard API is refused,
+// as the window's webview may on the app's own pages, a selected field is
+// copied instead
+document.addEventListener("click", function (event) {
+  var button = event.target.closest ? event.target.closest("button[data-copy]") : null;
+  if (!button) {
+    return;
+  }
+  var text = button.dataset.copy;
+  function copied() {
+    button.textContent = "Copied";
+    window.setTimeout(function () {
+      button.textContent = "Copy";
+    }, 2000);
+  }
+  function bySelection() {
+    var field = document.createElement("textarea");
+    field.value = text;
+    field.setAttribute("readonly", "");
+    field.style.position = "fixed";
+    field.style.opacity = "0";
+    document.body.appendChild(field);
+    field.select();
+    var done = false;
+    try {
+      done = document.execCommand("copy");
+    } catch (error) {
+      done = false;
+    }
+    document.body.removeChild(field);
+    if (done) {
+      copied();
+    }
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(copied, bySelection);
+    return;
+  }
+  bySelection();
+});
 
 // in the app's window a link out opens in the browser, never in the window
 document.addEventListener("click", function (event) {
