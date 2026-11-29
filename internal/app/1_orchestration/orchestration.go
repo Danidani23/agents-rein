@@ -56,6 +56,9 @@ type Services struct {
 	// Documents is rein's store, which the state, the ledger and the
 	// snapshots live in (D51); a reset of the machine erases it.
 	Documents ports.Documents
+	// Catalogue is the coding agents rein knows of, which main sets for
+	// the caller's PATH (P7.6); nil knows of none.
+	Catalogue ports.AgentCatalogue
 	// Progress is where a workflow reports each step; nil keeps it quiet.
 	Progress func(event ProgressEvent)
 	// Clock stamps every record a workflow writes (D20).

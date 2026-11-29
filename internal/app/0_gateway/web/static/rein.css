@@ -516,6 +516,41 @@ a:hover {
   align-items: baseline;
 }
 
+/* The Agents page: one line per agent, its logo and name in a pill, the
+   installed ones highlighted (P7.6). */
+
+.agents td {
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.agent-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 12px 3px 8px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.agent-pill.installed {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.agent-pill.installed .agent-name {
+  color: var(--text);
+}
+
+.agent-logo svg {
+  display: block;
+  width: 18px;
+  height: 18px;
+}
+
 select {
   padding: 4px 8px;
   border: 1px solid var(--border);

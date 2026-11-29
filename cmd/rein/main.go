@@ -10,6 +10,7 @@ package main
 import (
 	"os"
 
+	"github.com/Danidani23/agents-rein/internal/adapters/agents"
 	"github.com/Danidani23/agents-rein/internal/adapters/claudecode"
 	"github.com/Danidani23/agents-rein/internal/adapters/execute"
 	"github.com/Danidani23/agents-rein/internal/adapters/git"
@@ -76,6 +77,7 @@ func wireFor(runner execute.Runner, executable string) cli.Orchestrate {
 		services.Credentials.Environment = runner.LookupEnv
 		services.Updates.Environment = runner.LookupEnv
 		services.WorkingCopy.Environment = runner.LookupEnv
+		services.Catalogue = agents.Catalogue{Runner: runner}
 		// an organisation that declares its distiller is asked through the Messages API (D42)
 		services.Judge.Provider = func(provider declaration.Provider) ports.Judge {
 			return messagesapi.Judge{Provider: provider, Lookup: services.Credentials.Key}

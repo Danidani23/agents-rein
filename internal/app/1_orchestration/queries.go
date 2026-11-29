@@ -819,6 +819,33 @@ func (orchestrator Orchestrator) PendingProposals(directory string) ([]PendingPr
 	return listed, nil
 }
 
+// AgentStatus is one coding agent rein knows of, and whether rein writes
+// its settings: it has an adapter whose format rein compiles.
+type AgentStatus struct {
+	ports.KnownAgent
+	Supported bool
+}
+
+// Agents lists the coding agents rein knows of, the supported ones first,
+// each with whether it is installed here (P7.6). It changes nothing.
+func (orchestrator Orchestrator) Agents() []AgentStatus {
+	if orchestrator.Catalogue == nil {
+		return nil
+	}
+	supported := map[string]bool{}
+	for _, agent := range orchestrator.Snapshots.Agents {
+		supported[agent.Name()] = agent.Format() != ""
+	}
+	var listed []AgentStatus
+	for _, known := range orchestrator.Catalogue.Known() {
+		listed = append(listed, AgentStatus{KnownAgent: known, Supported: supported[known.Name]})
+	}
+	sort.SliceStable(listed, func(left int, right int) bool {
+		return listed[left].Supported && !listed[right].Supported
+	})
+	return listed
+}
+
 // ProposalReview is a pending proposal as the page reviews it (P4.9): the
 // document with its candidates, and the levels a candidate may go to: the
 // organisation, the project's teams, the project and the user's own, then

@@ -2203,6 +2203,25 @@ func TestAccounts(t *testing.T) {
 	})
 }
 
+func TestAgents(t *testing.T) {
+	t.Run("the agents rein knows of, the one it writes settings for first, each installed or not", func(t *testing.T) {
+		fixture := newHarness(t)
+		fixture.agent.HarnessFormat = "claude-code"
+		orchestrator := fixture.orchestrator()
+		orchestrator.Catalogue = &fake.Catalogue{Agents: []ports.KnownAgent{{Name: "codex", Title: "Codex", Command: "codex", Installed: true}, {Name: "fake-agent", Title: "Fake", Command: "fake"}}}
+		listed := orchestrator.Agents()
+		if len(listed) != 2 || listed[0].Name != "fake-agent" || !listed[0].Supported || listed[0].Installed || listed[1].Name != "codex" || listed[1].Supported || !listed[1].Installed {
+			t.Fatalf("listed %+v", listed)
+		}
+	})
+	t.Run("without a catalogue rein knows of none", func(t *testing.T) {
+		listed := newHarness(t).orchestrator().Agents()
+		if len(listed) != 0 {
+			t.Fatalf("listed %+v", listed)
+		}
+	})
+}
+
 func TestNotifications(t *testing.T) {
 	// the folders as this system writes them, so a folder inside a clone is found on Windows too
 	native := filepath.FromSlash

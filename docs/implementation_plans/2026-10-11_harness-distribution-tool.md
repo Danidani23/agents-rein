@@ -505,6 +505,21 @@ committed instead of gitignored (D4).
   some actions here have none people read the same way for, and whose hint a touch screen
   never shows. The icons are [Lucide](https://lucide.dev)'s, ISC licence, kept beside them.
   P7.5.
+- ✅ **D66 — An Agents page lists every coding agent rein knows of.** Decided 2026-10-30 by
+  the user (Q67 a, Q68 a, Q69 a). Claude Code, whose settings rein writes, and the five planned
+  in [concepts](../concepts.md), Codex, Cursor, GitHub Copilot, Gemini CLI and OpenCode, each a
+  small pill with its logo, the installed ones highlighted; installed means its command is on
+  the PATH, as its maker's documentation names it. The logos are Simple Icons', each its
+  maker's trademark, used only to name the agent; Codex, which Simple Icons does not carry,
+  shows a terminal and its name. `rein agent list` prints the same list. Turned down: a filter
+  by agent in the top bar, since an agent decides nothing about who acts and a machine has
+  few. Writing the settings of another agent is its own phase, not this page. P7.6.
+- ✅ **D67 — Organisations get a page of their own.** Decided 2026-10-30 by the user (Q63 a). A
+  menu entry lists the connected organisations under the account filter, each with its
+  repository, the account it acts with, whether it is the active one and its projects; its
+  action bar creates and connects one, each row uses or disconnects it, and each leads to its
+  own page with its teams, projects and labels, later its declarations (P4.5). The table
+  leaves This machine. P4.7, reshaped.
 - ✅ **D46 — The page offers every command a person runs, through one pattern.** Decided
   2026-10-27 by the user (Q14 R1, Q15, Q16 G2). Each command becomes a form asking what the
   CLI asks, a preview of what will change, a confirmation, its steps as they run with a
@@ -2247,6 +2262,10 @@ between P4.3 and P4.6 (Q21 a). P4.9, split from P4.3, follows P4.3 directly.
 - 🟢 **P4.7 — The Organisation page.** [PENDING] Added 2026-10-27 (D46). Through the pattern of
   P4.3: `org create`, `connect`, `use`, `disconnect` and `destroy`; `team create`, `list` and
   `edit`; `project create`, `list` and `edit`; `label list`, `add`, `remove` and `set`.
+  Reshaped 2026-10-30 by D67 (Q63 a): an Organisations entry in the menu with the list under
+  the account filter, Create and Connect in its action bar, Use and Disconnect on each row, and
+  a page per organisation for its teams, projects and labels; the Organisations table leaves
+  This machine. Next after P7.6.
 - ✅ **P4.8 — The machine's actions on This machine.** [EXECUTED] Added 2026-10-27 (D46, Q14
   R1). `login`, its device flow's code shown on the page, and `logout`; `update`, which then
   asks for `rein ui` to be restarted, since it replaces the program serving the page;
@@ -2599,6 +2618,29 @@ at login, checked by you in the app.
   day by the bar (Q60 a), whose buttons became squares with icons (Q62 a); the four icons are
   Lucide's, version 1.57.0, copied with its licence into `icons/`, no module added. Checked
   here: the gate and the window's tests.
+
+- ✅ **P7.6 — The Agents page.** [EXECUTED] Every coding agent rein knows of, as a pill
+  with its logo, the installed ones highlighted, and `rein agent list` (D66).
+
+  Built 2026-10-30, accepted by you on 2026-11-28 (V1.3: the Agents page, its pills and
+  logos, and `rein agent list`). The port `AgentCatalogue` lists the
+  agents with whether each is installed; its adapter, `agents`, holds the six with the command
+  each maker's documentation names, `claude`
+  ([Anthropic](https://code.claude.com/docs/en/setup)), `codex`
+  ([OpenAI](https://github.com/openai/codex)), `agent`
+  ([Cursor](https://cursor.com/docs/cli/installation)), `copilot`
+  ([GitHub](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference)),
+  `gemini` ([Google](https://github.com/google-gemini/gemini-cli)) and `opencode`
+  ([OpenCode](https://opencode.ai/docs)), looked up on the caller's PATH as the Claude Code
+  adapter looks up `claude`; main sets it on the services for each caller. The query `Agents`
+  marks the ones with an adapter whose format rein compiles as supported and lists them first;
+  `wording.AgentState` says where each stands for both sides. The Agents page sits after
+  Accounts in the menu. The logos are Simple Icons 16.35.0's, `fill="currentColor"` added, in
+  `icons/agents/` with a notice of each one's source and licence; Codex shows Lucide's
+  terminal. Deviations: Cursor's CLI is `agent`, a name another program may also have, which
+  would show Cursor as installed; a Cursor editor without its CLI shows as not installed.
+  Checked here: the gate, the adapter over a PATH holding one command, the query, the CLI and
+  the page; on Windows the adapter's test names its command `codex.exe` (2026-11-18).
 
 ## Open points
 
@@ -3308,3 +3350,6 @@ writes is read from the next session on, not in the same one.
   on hover and focus, under the title; `task rein:check` green. Q63 a: P4.7 becomes the
   Organisations page, next after your check of the squares. Left for you: the commits, then
   the squares in the app.
+- (2026-10-30) D66 and D67 decided (Q63 a, Q67 a, Q68 a, Q69 a). P7.6 built, waiting for your
+  check in the app: the Agents page and `rein agent list`. `task rein:check` green. P4.7
+  reshaped as the Organisations page, next.

@@ -1,0 +1,24 @@
+{{define "content"}}
+<section>
+  <h2>Coding agents</h2>
+  <div class="table-scroll">
+    <table class="agents">
+      <thead><tr><th>Agent</th><th>Command</th><th>Where it stands</th></tr></thead>
+      <tbody>
+      {{range .Agents}}<tr>
+        <td><span class="agent-pill{{if .Installed}} installed{{end}}"><span class="agent-logo">{{with icon .Logo}}{{.}}{{else}}{{icon "terminal"}}{{end}}</span><span class="agent-name">{{.Title}}</span></span></td>
+        <td><code>{{.Command}}</code></td>
+        <td{{if not .Installed}} class="muted"{{end}}>{{.State}}</td>
+      </tr>
+      {{end}}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2>About this list</h2>
+  <p class="lead">The coding agents rein knows of; the highlighted ones are installed on this machine. rein writes the settings of the supported ones. The planned ones each read AGENTS.md and Agent Skills, so each becomes another output of the same compiler.</p>
+  <p class="muted">An agent counts as installed when its command is on the PATH. Each logo is its maker's trademark, shown to name the agent.</p>
+</section>
+{{end}}

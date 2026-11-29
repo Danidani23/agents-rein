@@ -425,3 +425,17 @@ func Proposed(result orchestration.ProposeResult) (headline string, placement []
 	}
 	return headline, placement, after, next
 }
+
+// AgentState is where an agent rein knows of stands on this machine: found
+// or not, and whether rein writes its settings or plans to (P7.6).
+func AgentState(agent orchestration.AgentStatus) string {
+	switch {
+	case agent.Installed && agent.Supported:
+		return "installed, rein writes its settings"
+	case agent.Supported:
+		return "not installed; rein writes its settings once it is"
+	case agent.Installed:
+		return "installed, not supported yet"
+	}
+	return "not installed, planned"
+}

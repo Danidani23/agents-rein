@@ -35,8 +35,8 @@ flowchart TB
             libs["libraries<br/>address, declaration, lint, exchange, machine, refusal, scaffold, distill, proposal, resolve, compile, semver"]
         end
     end
-    ports["internal/ports<br/>Host, Repository, Agent, State, Documents, Prompter, Judge, MachineLock, Keychain"]
-    adapters["internal/adapters<br/>github (REST, device flow), git, claudecode, messagesapi, keychain, localstate, vault, terminal, execute<br/>fake, for the tests"]
+    ports["internal/ports<br/>Host, Repository, Agent, AgentCatalogue, State, Documents, Prompter, Judge, MachineLock, Keychain"]
+    adapters["internal/adapters<br/>github (REST, device flow), git, claudecode, agents, messagesapi, keychain, localstate, vault, terminal, execute<br/>fake, for the tests"]
 
     main --> owner
     main --> gateway

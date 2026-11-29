@@ -29,6 +29,7 @@
     <a href="{{.ProjectsLink}}"{{if eq .Current "projects"}} aria-current="page"{{end}}>Projects</a>
     <a href="{{.NotificationsLink}}"{{if eq .Current "notifications"}} aria-current="page"{{end}}>Notifications{{if .Notifications}} <span class="count" aria-label="{{.Notifications}} need you">{{.Notifications}}</span>{{end}}</a>
     <a href="{{.AccountsLink}}"{{if eq .Current "accounts"}} aria-current="page"{{end}}>Accounts</a>
+    <a href="{{.AgentsLink}}"{{if eq .Current "agents"}} aria-current="page"{{end}}>Agents</a>
     {{if .RunName}}<a href="/run" class="run-link"{{if eq .Current "run"}} aria-current="page"{{end}}>{{if .RunActive}}<span class="dot" aria-label="running"></span>{{end}}{{.RunName}}</a>{{end}}
     {{if .InWindow}}<a href="/confirmations"{{if eq .Current "confirmations"}} aria-current="page"{{end}}>{{if .Waiting}}<span class="dot" aria-label="waiting"></span>{{end}}Confirmations{{if .Waiting}} ({{.Waiting}}){{end}}</a>{{end}}
     <span class="version">{{.Version}}</span>

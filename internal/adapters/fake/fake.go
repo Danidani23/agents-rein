@@ -521,6 +521,16 @@ func copyTree(source string, destination string) error {
 	})
 }
 
+// Catalogue is the agents a test says rein knows of, each installed or not
+// as given.
+type Catalogue struct {
+	Agents []ports.KnownAgent
+}
+
+func (catalogue *Catalogue) Known() []ports.KnownAgent {
+	return append([]ports.KnownAgent(nil), catalogue.Agents...)
+}
+
 // Agent is an agent that records what it was asked to unplace, with a home
 // folder the tests fill. A placement whose path contains "foreign" is
 // reported as not rein's and kept.

@@ -196,6 +196,23 @@ type Repository interface {
 	Head(directory string) (commit string, err error)
 }
 
+// AgentCatalogue is the coding agents rein knows of, the ones it writes
+// settings for and the planned ones, each with whether it is installed on
+// this machine (P7.6).
+type AgentCatalogue interface {
+	Known() []KnownAgent
+}
+
+// KnownAgent is one coding agent rein knows of: its slug, the name people
+// know it by, the command that starts it, and whether that command is on
+// the PATH.
+type KnownAgent struct {
+	Name      string
+	Title     string
+	Command   string
+	Installed bool
+}
+
 // Agent is one coding agent rein writes settings for.
 type Agent interface {
 	// Name is the agent's slug, such as claude-code.

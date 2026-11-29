@@ -67,6 +67,7 @@ type harness struct {
 	lock       *fake.Lock
 	keychain   *fake.Keychain
 	documents  *fake.Documents
+	catalogue  *fake.Catalogue
 }
 
 func newHarness(t *testing.T) *harness {
@@ -81,6 +82,7 @@ func newHarness(t *testing.T) *harness {
 		releases:   &fake.Releases{Latest_: ports.Release{Version: "v0.1.0"}},
 		lock:       &fake.Lock{},
 		documents:  fake.NewDocuments(),
+		catalogue:  &fake.Catalogue{},
 		keychain:   &fake.Keychain{Tokens: map[string]ports.Token{"Danidani23": {Login: "Danidani23", AccessToken: "token-of-Danidani23", ExpiresAt: time.Now().Add(time.Hour)}}},
 	}
 	fixture.state.Current.Accounts = fake.Accounts("Danidani23")
@@ -88,7 +90,9 @@ func newHarness(t *testing.T) *harness {
 }
 
 func (fixture *harness) orchestrate() (orchestration.Orchestrator, error) {
-	return orchestration.New(orchestration.NewServices(fixture.home, fixture.host, fixture.repository, fixture.state, fixture.documents, []ports.Agent{fixture.agent}, fixture.judge, fixture.lock, fixture.keychain, fixture.releases, "v0.1.0", filepath.Join(fixture.home, "bin", "rein"))), nil
+	services := orchestration.NewServices(fixture.home, fixture.host, fixture.repository, fixture.state, fixture.documents, []ports.Agent{fixture.agent}, fixture.judge, fixture.lock, fixture.keychain, fixture.releases, "v0.1.0", filepath.Join(fixture.home, "bin", "rein"))
+	services.Catalogue = fixture.catalogue
+	return orchestration.New(services), nil
 }
 
 // seedConnectedOrganization leaves the state as a connect of acme would, with a clone folder
@@ -366,6 +370,18 @@ func TestStatus(t *testing.T) {
 		}
 		if !strings.HasPrefix(out, "this project") || strings.Contains(out, "other projects") {
 			t.Fatalf("the project is not first, or listed twice: %q", out)
+		}
+	})
+}
+
+func TestAgentList(t *testing.T) {
+	t.Run("each agent rein knows of with its command and where it stands", func(t *testing.T) {
+		fixture := newHarness(t)
+		fixture.agent.HarnessFormat = "claude-code"
+		fixture.catalogue.Agents = []ports.KnownAgent{{Name: "codex", Title: "Codex", Command: "codex", Installed: true}, {Name: "fake-agent", Title: "Claude Code", Command: "claude", Installed: true}}
+		code, out, errOut := fixture.run("agent", "list")
+		if code != 0 || out != "Claude Code  claude  installed, rein writes its settings\nCodex        codex   installed, not supported yet\n" {
+			t.Fatalf("code %d out %q err %q", code, out, errOut)
 		}
 	})
 }

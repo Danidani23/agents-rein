@@ -22,11 +22,12 @@ type frame struct {
 	Title   string
 	Current string
 	Version string
-	// MachineLink, ProjectsLink, AccountsLink and NotificationsLink are the
-	// menu's entries, the choice carried.
+	// MachineLink, ProjectsLink, AccountsLink, AgentsLink and
+	// NotificationsLink are the menu's entries, the choice carried.
 	MachineLink         string
 	ProjectsLink        string
 	AccountsLink        string
+	AgentsLink          string
 	NotificationsLink   string
 	OrganizationChoices []choice
 	ChosenOrganization  string
@@ -128,6 +129,7 @@ func frameOf(request *http.Request, report orchestration.StatusReport, version s
 	shown.MachineLink = link("/", carried)
 	shown.ProjectsLink = link("/projects", carried)
 	shown.AccountsLink = link("/accounts", carried)
+	shown.AgentsLink = link("/agents", carried)
 	shown.NotificationsLink = link("/notifications", carried)
 	named := query.Get("org")
 	for _, organization := range report.Organizations {
