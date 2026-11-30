@@ -2912,7 +2912,11 @@ at login, checked by you in the app.
   the window's templates CRLF line ends, which the pages embed, while the Agents and
   Organisations pages' tests expect LF; reproduced here in a clone with `core.autocrlf=true`.
   A root `.gitattributes` keeps LF in every text file on every checkout (Q112 a); the same
-  clone with its rule passes the whole suite, and no file in the repository changes.
+  clone with its rule passes the whole suite, and no file in the repository changes. The
+  notes (Q113 a): the release's header in `.goreleaser.yaml` says it ships the command-line
+  tool and the desktop app follows, a line that goes with P6.5; the notes' filters left out
+  every `docs` commit, the breaking one behind v2.0.0 too, and now leave out only those of
+  `docs`, `test` and `chore` not marked breaking.
 - ✅ **P7.9 — The login's code as a step of its own, and the spinner.** [EXECUTED] Added
   2026-11-18 (D70). The login's progress carries the code and until when it holds as fields
   of their own; the page keys that detail as the step "enter this code on GitHub", drawn on
@@ -3773,3 +3777,8 @@ writes is read from the next session on, not in the same one.
   failed on Windows for fbf2e7b, the window's templates checked out with CRLF; a root
   `.gitattributes` keeps LF everywhere (Q112 a). Left for you: its commit and push, then,
   once the check is green on Linux, macOS and Windows, `task rein:release`.
+- (2026-11-30) GitHub's check green on Linux, macOS and Windows for a53aeb9, the
+  `.gitattributes` commit. Before the release, its notes (Q113 a): the header says the
+  desktop app is not part of it, and the breaking `docs` commit behind v2.0.0 is no longer
+  filtered out. Left for you: its commit and push, then, once the check is green again,
+  `task rein:release`.

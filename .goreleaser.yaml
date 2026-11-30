@@ -41,11 +41,12 @@ checksum:
 changelog:
   use: github
   sort: asc
+  # a commit marked breaking with ! stays in the notes whatever its type
   filters:
     exclude:
-      - "^docs"
-      - "^test"
-      - "^chore"
+      - '^docs(\([^)]*\))?:'
+      - '^test(\([^)]*\))?:'
+      - '^chore(\([^)]*\))?:'
 
 release:
   github:
@@ -57,9 +58,12 @@ release:
   replace_existing_artifacts: true
   draft: false
   prerelease: auto
+  # the line on the app goes once the app ships (P6.5)
   header: |
     Install or update: `rein update` on a script install, `brew upgrade rein`, `scoop update rein`,
     or `curl -fsSL https://raw.githubusercontent.com/Danidani23/agents-rein/main/install.sh | sh`.
+
+    This release ships the command-line tool; the desktop app follows in a later release.
 
 # The tap and the bucket are written only when reinctl found their
 # repositories and set their variables; without them, the release still happens.
