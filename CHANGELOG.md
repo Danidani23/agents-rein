@@ -1,5 +1,44 @@
 # Changelog
 
+## [2.0.0] - 2026-11-30
+
+### ⚠ BREAKING CHANGES
+
+- **rein:** org create and org connect take --account, not --login (44f45cd)
+
+### Features
+
+- **rein:** slugs and statuses as columns, long values cut (8ae474f)
+- **rein:** the running action in a bar, the menu pages only (e4292b1)
+- **rein:** the login's code as a step of its own, a running step turns (12c691b)
+- **rein:** Home, and the login before every other page (320d48d)
+- **rein:** change an organisation's teams, projects and labels (be32a30)
+- **rein:** the Organisations list and each organisation's page (2aa0982)
+- **rein:** the Agents page and rein agent list (e474682)
+- **rein:** review and propose a waiting proposal from the Projects page (c04c81f)
+- **rein:** an action bar on every page, its actions squares with icons (68f8094)
+- **rein:** the red count beside the menu bar icon (db9a48a)
+- **rein:** what needs you in one list, the account a filter (87d5a14)
+- **rein:** accounts, each added, logged out and removed (a8efd37)
+- **rein:** rein starts at login, its menu bar menu is Open and Quit (0599c52)
+- **rein:** distill from the Projects page (f9f562f)
+- **rein:** update, reset machine and key remove from This machine (b7fdfdd)
+- **rein:** log in and out from the window, shared wording (0b9dc15)
+- **rein:** the check finds what changed since the last sync (38f88b9)
+- **rein:** what removes or overwrites is confirmed in the window (2b78759)
+- **rein:** the app, the background process with a window and an icon (65aaccf)
+- **rein:** the state, the ledger and the snapshots in an encrypted store (58fe01d)
+- **rein:** changes take turns and an identical one joins the running one (cb07939)
+- **rein:** commands run in a background process the first one starts (23c4fc4)
+- **rein:** sync and reset project run from rein ui's pages (b53805c)
+- **rein:** rein ui's Projects page and its organisation and user menus (395a10c)
+- **rein:** rein ui serves the machine's page in the browser (2e4deed)
+
+### Bug Fixes
+
+- **rein:** text files keep LF on every checkout, Windows too (a53aeb9)
+- **rein:** lint leaves out what git ignores (96961d7)
+
 ## [1.3.0] - 2026-10-27
 
 ### Features
