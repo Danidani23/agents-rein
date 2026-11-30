@@ -2893,7 +2893,7 @@ at login, checked by you in the app.
   since the gate leads such a request to Home first. Checked here: the gate over every page
   and an action, the open addresses, both ways in, an account added from Home, the counts
   under the account filter, the window's confirmations.
-- 🔨 **P7.8 — Release v2.0.0.** [IN PROGRESS] Added 2026-11-18 (D69). Done in this order: the
+- ✅ **P7.8 — Release v2.0.0.** [EXECUTED] Added 2026-11-18 (D69). Done in this order: the
   rename of `--login` marked as breaking, in the commit that notes it in
   [commands](../commands.md); P7.5, P4.9, P7.6, P4.7, P4.10 and P7.7 checked in the app and
   committed; an upgrade from v1.3.0's release tried in a scratch home, the organisations,
@@ -2916,7 +2916,12 @@ at login, checked by you in the app.
   notes (Q113 a): the release's header in `.goreleaser.yaml` says it ships the command-line
   tool and the desktop app follows, a line that goes with P6.5; the notes' filters left out
   every `docs` commit, the breaking one behind v2.0.0 too, and now leave out only those of
-  `docs`, `test` and `chore` not marked breaking.
+  `docs`, `test` and `chore` not marked breaking. Released 2026-11-30 by you with `task
+  rein:release`, GitHub's check green on c66d548 before it: the commit 0c4ad22
+  `chore(release): v2.0.0` and its tag; the release page, marked latest, holds the files
+  v1.3.0's held, the line on the app and the breaking change first among the changes; the
+  macOS arm64 archive matches its checksum and answers `rein v2.0.0`; the Homebrew tap and
+  the Scoop bucket moved to v2.0.0.
 - ✅ **P7.9 — The login's code as a step of its own, and the spinner.** [EXECUTED] Added
   2026-11-18 (D70). The login's progress carries the code and until when it holds as fields
   of their own; the page keys that detail as the step "enter this code on GitHub", drawn on
@@ -3782,3 +3787,6 @@ writes is read from the next session on, not in the same one.
   desktop app is not part of it, and the breaking `docs` commit behind v2.0.0 is no longer
   filtered out. Left for you: its commit and push, then, once the check is green again,
   `task rein:release`.
+- (2026-11-30) v2.0.0 released by you (0c4ad22), GitHub's check green on c66d548 before it;
+  the release page, the macOS archive and the Homebrew and Scoop packages checked here. P7.8
+  done. Next: P8, built in the order it gives, then v2.1.0 (P8.10).
