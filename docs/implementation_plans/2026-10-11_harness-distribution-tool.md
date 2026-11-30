@@ -2893,13 +2893,26 @@ at login, checked by you in the app.
   since the gate leads such a request to Home first. Checked here: the gate over every page
   and an action, the open addresses, both ways in, an account added from Home, the counts
   under the account filter, the window's confirmations.
-- 🟢 **P7.8 — Release v2.0.0.** [PENDING] Added 2026-11-18 (D69). Done in this order: the
+- 🔨 **P7.8 — Release v2.0.0.** [IN PROGRESS] Added 2026-11-18 (D69). Done in this order: the
   rename of `--login` marked as breaking, in the commit that notes it in
   [commands](../commands.md); P7.5, P4.9, P7.6, P4.7, P4.10 and P7.7 checked in the app and
   committed; an upgrade from v1.3.0's release tried in a scratch home, the organisations,
   clones, ledger and snapshots v1.3.0 wrote found again by this build in the encrypted store;
   then `task rein:release` (you), GitHub's check green on that commit. Its notes say the app
   is not part of it (P6.5). Since D70 to D73, P7.9 to P7.12 come before the release too.
+  The upgrade, tried 2026-11-29 with v1.3.0's macOS release (its checksum checked) in a
+  scratch home against the end-to-end test's fake GitHub, run as a program: v1.3.0 logged in,
+  created an organisation, a team and a project, and ran `init` and `sync` on a clone; this
+  build's first command moved `state.yaml`, `removals.yaml`, the inserts and both snapshots
+  into `store.db`, `rein store` gives each back byte for byte, `status`, `account list`, `org
+  list`, `project list` and `resolve` show them, `sync` found the files v1.3.0 wrote through
+  the moved inserts, `check` found nothing, `reset project` put the moved-out files back from
+  v1.3.0's snapshot and marked the removals restored, and `team create` pushed through the
+  moved clone. GitHub's check on the commits (fbf2e7b) failed on Windows: the checkout gave
+  the window's templates CRLF line ends, which the pages embed, while the Agents and
+  Organisations pages' tests expect LF; reproduced here in a clone with `core.autocrlf=true`.
+  A root `.gitattributes` keeps LF in every text file on every checkout (Q112 a); the same
+  clone with its rule passes the whole suite, and no file in the repository changes.
 - ✅ **P7.9 — The login's code as a step of its own, and the spinner.** [EXECUTED] Added
   2026-11-18 (D70). The login's progress carries the code and until when it holds as fields
   of their own; the page keys that detail as the step "enter this code on GitHub", drawn on
@@ -3755,3 +3768,8 @@ writes is read from the next session on, not in the same one.
   layouts recorded in [harness-management.md](../harness-management.md#antigravitys-and-devin-desktops-settings).
   D24 superseded in part by D80; the slot map's user cell for always-on rules corrected to
   the imported `user.md`. Nothing built.
+- (2026-11-29) P7.8 started: the upgrade from v1.3.0 tried in a scratch home, everything
+  v1.3.0 wrote found again and used by this build (the item has the steps). GitHub's check
+  failed on Windows for fbf2e7b, the window's templates checked out with CRLF; a root
+  `.gitattributes` keeps LF everywhere (Q112 a). Left for you: its commit and push, then,
+  once the check is green on Linux, macOS and Windows, `task rein:release`.
