@@ -140,6 +140,25 @@ func TestFilesUnder(t *testing.T) {
 	if strings.Join(listed, ",") != ".claude/skills/mine/SKILL.md,.claude/skills/mine/notes/a.md" {
 		t.Fatalf("listed %v", listed)
 	}
+	// a repository inside, such as Claude Code's worktree, is left out whole
+	_, _ = service.WriteFiles(folder, map[string]string{".claude/worktrees/feature/.git": "gitdir: elsewhere", ".claude/worktrees/feature/main.go": "package main", ".claude/settings.json": "{}"})
+	listed = service.FilesUnder(folder, []string{".claude"})
+	if strings.Join(listed, ",") != ".claude/rules/go.md,.claude/settings.json,.claude/skills/mine/SKILL.md,.claude/skills/mine/notes/a.md" {
+		t.Fatalf("with a worktree %v", listed)
+	}
+}
+
+func TestUntrackedFiles(t *testing.T) {
+	root := t.TempDir()
+	_ = fake.NewProjectClone(root, []string{rootCommit}, []string{"main.go"})
+	_ = os.WriteFile(filepath.Join(root, "main.go"), []byte("package main"), 0o644)
+	_ = os.WriteFile(filepath.Join(root, "AGENTS.md"), []byte("new"), 0o644)
+	_ = os.MkdirAll(filepath.Join(root, ".tmp"), 0o755)
+	_ = os.WriteFile(filepath.Join(root, ".tmp", "x.md"), []byte("ignored"), 0o644)
+	listed, err := Service{Repository: &fake.Repository{Ignored: []string{".tmp/"}}}.UntrackedFiles(root)
+	if err != nil || strings.Join(listed, ",") != "AGENTS.md" {
+		t.Fatalf("listed %v err %v", listed, err)
+	}
 }
 
 func TestVerifyAndWriteFiles(t *testing.T) {

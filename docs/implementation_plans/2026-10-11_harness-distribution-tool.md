@@ -594,7 +594,7 @@ committed instead of gitignored (D4).
   through `org connect`'s snapshot. The makers' layouts:
   [findings](../harness-management.md#antigravitys-and-devin-desktops-settings). Turned down:
   Antigravity's `.agents/` alone (Q90 b); Cursor's and Copilot's folders now, each a format of
-  its own (Q90 c). P8.1.
+  its own (Q90 c). P8.1, P8.11.
 - ✅ **D75 — Other agents' settings become rules and skills by their trigger.** Decided
   2026-11-22 by the user (Q91 a). `always_on` becomes an always-on rule and `glob` a rule
   with `paths` from its `globs`. `model_decision` and `manual`, and a rule with a
@@ -2971,20 +2971,41 @@ at login, checked by you in the app.
 
 D74 to D83, decided 2026-11-22 to 2026-11-28 after `init` and `distill` in a product
 repository's clone passed over its Antigravity settings. Released as v2.1.0 after v2.0.0
-(P7.8), Q94 a. Built in the order P8.1, P8.2, P8.3, then P8.5 and P8.6, then P8.9; P8.4, P8.7
-and P8.8 stand on their own. Gate per item: `task rein:check` green, with its tests in the
+(P7.8), Q94 a. Built in the order P8.1, P8.2, P8.3, then P8.5 and P8.6, then P8.9; P8.11
+after P8.2; P8.4, P8.7 and P8.8 stand on their own. Gate per item: `task rein:check` green, with its tests in the
 style of its layer ([architecture](../architecture.md)). Gate of the phase: in a scratch
 clone with Antigravity's `.agents/`, a `CLAUDE.local.md` and no project record, `rein init
 --yes` with the project's flags creates the record, binds, moves both out in one commit and
 ends with a proposal ready for review; after `propose` and `sync`, a new file in
 `.agents/rules/` stops the next sync, naming `rein capture`.
 
-- 🟢 **P8.1 — Rein knows the layouts of Antigravity, Devin Desktop and Windsurf, and
-  `AGENTS.md`, and flags what looks like settings (D74, D78).** [PENDING] A read-only source
+- ✅ **P8.1 — Rein knows the layouts of Antigravity, Devin Desktop and Windsurf, and
+  `AGENTS.md`, and flags what looks like settings (D74, D78).** [EXECUTED] A read-only source
   per tool family beside Claude Code's adapter, naming its files as the
   [findings](../harness-management.md#antigravitys-and-devin-desktops-settings) list them;
   the simple signs report what no layout covers. Tests: each layout found in a scratch tree,
   a file rein wrote not counted, the signs listed and never moved.
+  Built as a table rather than a port with an adapter per family (Q114 a, 2026-12-01): the
+  rows only name paths, so the pure library `layouts` holds them, one row per family, and the
+  query `SettingsOutsideRein` looks for them in a project folder. Claude Code's row comes from
+  what its adapter names. The folders are walked on disk, ignored files included, since
+  rein's `.gitignore` block hides `.claude`; `AGENTS.md` in every folder and the signs come
+  from git's lists of tracked, untracked and ignored files, never from a folder git ignores
+  whole. A file in sync's record of what it wrote is left out. Nothing a user sees changes
+  until P8.3. Beside the plan: the walk leaves out a repository inside a folder, such as the
+  worktrees Claude Code keeps under `.claude/worktrees/`, which sync's check of its folders
+  now does too; the signs look at Markdown only, Cursor's `.mdc` included, so
+  `.github/workflows/*.yml` is never taken for an agent's workflow; and the repository port's
+  `TrackedPaths` reads git's list separated by NUL, since a name with a space came back as
+  two paths and one with an accent quoted, and the new `UntrackedPaths` does the same.
+  Checked here: every row's files and the files no row names, in the library; over the
+  fakes, each layout found, `AGENTS.md` and `AGENTS.local.md` in a subfolder, the latter
+  ignored, a folder ignored whole and a worktree left out, a tracked file deleted from the
+  folder not counted, sync's files left out after a sync and a rule added by hand found, the
+  signs listed and every file unchanged; git's lists with a space, an accent and a
+  repository inside; and, with real git, a scratch clone with `.agents/`, `.cursor/rules/`,
+  `.github/workflows/` and `.claude` behind rein's ignore block, and this repository, where
+  nothing is taken for settings but rein's own files.
 - 🟢 **P8.2 — Distill converts them (D75, D78).** [PENDING] A converter beside
   `ConvertClaudeCode` ([distill.go](../../internal/app/2_services/distill/distill.go)): the
   trigger mapping, workflows and `.claude/commands/` to skills under their names, the fields
@@ -3036,8 +3057,17 @@ ends with a proposal ready for review; after `propose` and `sync`, a new file in
   project's declarations removed, a user-level declaration naming only that project deleted,
   a longer `onlyForProjects` list shortened, every step undone when a later one fails; the
   command with scripted input; lint refusing a project that does not exist.
-- 🟢 **P8.10 — v2.1.0 released (you).** [PENDING] After P8.1 to P8.9 and v2.0.0 (P7.8):
-  `task rein:release`.
+- 🟢 **P8.10 — v2.1.0 released (you).** [PENDING] After P8.1 to P8.9, P8.11 and v2.0.0
+  (P7.8): `task rein:release`.
+- 🟢 **P8.11 — The agents' homes come in through `org connect`'s snapshot (D74).** [PENDING]
+  After P8.2, since a snapshot of a home is of no use before distill converts it (Q115 a,
+  2026-12-01). The table names each family's home as the
+  [findings](../harness-management.md#antigravitys-and-devin-desktops-settings) list it:
+  Antigravity's `~/.gemini/AGENTS.md`, `GEMINI.md` and `config/rules`, `config/global_workflows`
+  and `config/skills`; Devin Desktop's `~/.devin/rules`, `~/.devin/global_rules.md`,
+  `~/.codeium/windsurf/global_workflows`, `~/.config/devin/skills` and `~/.agents/skills`. How
+  `org connect` snapshots them beside Claude Code's home and how distill places them is
+  designed on this item and approved before it is built.
 
 ## Open points
 
@@ -3790,3 +3820,6 @@ writes is read from the next session on, not in the same one.
 - (2026-11-30) v2.0.0 released by you (0c4ad22), GitHub's check green on c66d548 before it;
   the release page, the macOS archive and the Homebrew and Scoop packages checked here. P7.8
   done. Next: P8, built in the order it gives, then v2.1.0 (P8.10).
+- (2026-12-01) P8.1 built as a table in the library `layouts` and the query
+  `SettingsOutsideRein` (Q114 a); P8.11 added for the agents' homes, after P8.2 (Q115 a).
+  `task rein:check` green. Left for you: its commit. Next: P8.2's plan.

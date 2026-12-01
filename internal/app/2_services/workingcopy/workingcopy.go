@@ -213,14 +213,41 @@ func (service Service) TrackedMarkdown(folder string) ([]string, error) {
 	return documents, nil
 }
 
+// UntrackedFiles lists the files under folder that the repository neither
+// tracks nor ignores, sorted; a repository inside it, such as a worktree,
+// is left out.
+func (service Service) UntrackedFiles(folder string) ([]string, error) {
+	listed, err := service.Repository.UntrackedPaths(folder)
+	if err != nil {
+		return nil, err
+	}
+	var files []string
+	for _, relative := range listed {
+		if !strings.HasSuffix(relative, "/") {
+			files = append(files, relative)
+		}
+	}
+	sort.Strings(files)
+	return files, nil
+}
+
 // FilesUnder lists the files below the relative folders under folder, as
-// relative paths with forward slashes; a missing folder lists nothing.
+// relative paths with forward slashes; a missing folder lists nothing, and
+// a repository inside, such as Claude Code's worktree under .claude, is
+// left out whole.
 func (Service) FilesUnder(folder string, relativeFolders []string) []string {
 	var listed []string
 	for _, relativeFolder := range relativeFolders {
 		root := filepath.Join(folder, filepath.FromSlash(relativeFolder))
 		_ = filepath.WalkDir(root, func(current string, entry fs.DirEntry, walkErr error) error {
-			if walkErr != nil || entry.IsDir() {
+			if walkErr != nil {
+				return nil
+			}
+			if entry.IsDir() {
+				_, err := os.Lstat(filepath.Join(current, ".git"))
+				if err == nil {
+					return fs.SkipDir
+				}
 				return nil
 			}
 			relative, err := filepath.Rel(folder, current)

@@ -2305,3 +2305,131 @@ func TestNotifications(t *testing.T) {
 		}
 	})
 }
+
+// settingsTree is a fake repository holding files at the paths given, the
+// ones in tracked tracked by it.
+func settingsTree(t *testing.T, files map[string]string, tracked []string) string {
+	t.Helper()
+	folder, err := filepath.EvalSymlinks(t.TempDir())
+	if err != nil {
+		t.Fatalf("temp dir: %v", err)
+	}
+	err = fake.NewProjectClone(folder, []string{rootCommit}, tracked)
+	if err != nil {
+		t.Fatalf("clone: %v", err)
+	}
+	for relative, content := range files {
+		target := filepath.Join(folder, filepath.FromSlash(relative))
+		_ = os.MkdirAll(filepath.Dir(target), 0o755)
+		_ = os.WriteFile(target, []byte(content), 0o644)
+	}
+	return folder
+}
+
+// foundAs lists what the query found as path=row/kind, in its order.
+func foundAs(outside SettingsOutside) string {
+	var listed []string
+	for _, setting := range outside.Found {
+		listed = append(listed, setting.Path+"="+setting.Row+"/"+string(setting.Kind))
+	}
+	return strings.Join(listed, ",")
+}
+
+func TestSettingsOutsideRein(t *testing.T) {
+	t.Run("finds each layout's files in a folder rein has not initialised", func(t *testing.T) {
+		fixture := newHarness(t)
+		fixture.agent.HarnessFormat = "claude-code"
+		// AGENTS.local.md is ignored in a subfolder; node_modules is ignored whole
+		fixture.repository.Ignored = []string{"services/api/AGENTS.local.md", "node_modules/"}
+		folder := settingsTree(t, map[string]string{
+			"main.go":                             "package main",
+			".agents/rules/style.md":              "---\ntrigger: always_on\n---\nStyle.\n",
+			".agents/workflows/release.md":        "Release.",
+			".agents/skills/commit/SKILL.md":      "---\ndescription: Commit.\n---\n",
+			".agent/rules/old.md":                 "Old.",
+			".devin/global_rules.md":              "Global.",
+			".devin/rules/api.md":                 "API.",
+			".windsurf/workflows/deploy.md":       "Deploy.",
+			".windsurf/skills/review/SKILL.md":    "Review.",
+			".windsurfrules":                      "Legacy.",
+			"AGENTS.md":                           "Root.",
+			"services/api/AGENTS.md":              "Nested.",
+			"services/api/AGENTS.local.md":        "Mine.",
+			"services/web/AGENT.md":               "Devin's.",
+			"CLAUDE.md":                           "Claude.",
+			".claude/rules/go.md":                 "Go.",
+			"CLAUDE.local.md":                     "Mine too.",
+			".claude/worktrees/feature/.git":      "gitdir: elsewhere",
+			".claude/worktrees/feature/CLAUDE.md": "a worktree's own",
+			"node_modules/pkg/AGENTS.md":          "a dependency's",
+		}, []string{"main.go", ".agents/rules/style.md", "AGENTS.md", "services/api/AGENTS.md", "CLAUDE.md", "gone/AGENTS.md"})
+		outside, err := fixture.orchestrator().SettingsOutsideRein(folder)
+		if err != nil {
+			t.Fatalf("query: %v", err)
+		}
+		expected := ".agent/rules/old.md=antigravity/rule,.agents/rules/style.md=antigravity/rule,.agents/skills/commit/SKILL.md=antigravity/skill,.agents/workflows/release.md=antigravity/workflow," +
+			".claude/rules/go.md=fake-agent/settings,.devin/global_rules.md=devin-desktop/always-on,.devin/rules/api.md=devin-desktop/rule," +
+			".windsurf/skills/review/SKILL.md=devin-desktop/skill,.windsurf/workflows/deploy.md=devin-desktop/workflow,.windsurfrules=devin-desktop/always-on," +
+			"AGENTS.md=agents-md/always-on,CLAUDE.local.md=fake-agent/personal,CLAUDE.md=fake-agent/settings," +
+			"services/api/AGENTS.local.md=agents-md/personal,services/api/AGENTS.md=agents-md/always-on,services/web/AGENT.md=agents-md/always-on"
+		if foundAs(outside) != expected {
+			t.Fatalf("found\n%s\nexpected\n%s", foundAs(outside), expected)
+		}
+		if outside.Folder != folder || len(outside.LookAlikes) != 0 {
+			t.Fatalf("%+v", outside)
+		}
+	})
+	t.Run("leaves out what sync wrote and finds what was added by hand", func(t *testing.T) {
+		fixture, _, folder := withSyncableProject(t)
+		_, err := fixture.orchestrator().SyncClone(SyncRequest{Directory: folder, ReinExecutable: "/bin/rein"})
+		if err != nil {
+			t.Fatalf("sync: %v", err)
+		}
+		_ = os.WriteFile(filepath.Join(folder, ".claude", "rules", "mine.md"), []byte("Mine."), 0o644)
+		_ = os.MkdirAll(filepath.Join(folder, ".agents", "rules"), 0o755)
+		_ = os.WriteFile(filepath.Join(folder, ".agents", "rules", "style.md"), []byte("Style."), 0o644)
+		outside, err := fixture.orchestrator().SettingsOutsideRein(folder)
+		if err != nil {
+			t.Fatalf("query: %v", err)
+		}
+		if foundAs(outside) != ".agents/rules/style.md=antigravity/rule,.claude/rules/mine.md=fake-agent/settings" {
+			t.Fatalf("found %s", foundAs(outside))
+		}
+	})
+	t.Run("lists what only looks like settings and moves nothing", func(t *testing.T) {
+		fixture := newHarness(t)
+		fixture.agent.HarnessFormat = "claude-code"
+		files := map[string]string{
+			".cursor/rules/style.mdc":     "---\nalwaysApply: true\n---\nStyle.\n",
+			".agents/rules/old/legacy.md": "Not read by Antigravity.",
+			"docs/go.instructions.md":     "---\napplyTo: \"**/*.go\"\n---\nGo.\n",
+			"docs/post.md":                "---\ntitle: Hello\n---\n",
+			".github/workflows/ci.yml":    "on: push",
+			".github/workflows/README.md": "How CI runs.",
+		}
+		folder := settingsTree(t, files, []string{"docs/go.instructions.md", "docs/post.md", ".github/workflows/ci.yml"})
+		outside, err := fixture.orchestrator().SettingsOutsideRein(folder)
+		if err != nil {
+			t.Fatalf("query: %v", err)
+		}
+		var listed []string
+		for _, lookAlike := range outside.LookAlikes {
+			listed = append(listed, lookAlike.Path+"="+lookAlike.Sign)
+		}
+		if strings.Join(listed, ",") != ".agents/rules/old/legacy.md=in .agents/rules,.cursor/rules/style.mdc=in .cursor/rules,.github/workflows/README.md=in .github/workflows,docs/go.instructions.md=frontmatter key applyTo" || len(outside.Found) != 0 {
+			t.Fatalf("look-alikes %v found %s", listed, foundAs(outside))
+		}
+		for relative, content := range files {
+			kept, err := os.ReadFile(filepath.Join(folder, filepath.FromSlash(relative)))
+			if err != nil || string(kept) != content {
+				t.Fatalf("%s changed: %q %v", relative, kept, err)
+			}
+		}
+	})
+	t.Run("refuses a folder outside a repository", func(t *testing.T) {
+		_, err := newHarness(t).orchestrator().SettingsOutsideRein(t.TempDir())
+		if !errors.Is(err, refusal.ErrRefused) {
+			t.Fatalf("err %v", err)
+		}
+	})
+}

@@ -401,6 +401,64 @@ func (repository *Repository) IgnoredPaths(directory string) ([]string, error) {
 	return repository.Ignored, nil
 }
 
+// UntrackedPaths walks directory for the files neither the tracked marker
+// nor Ignored names, the fake's markers left out, a repository inside, the
+// fake's or one with a .git entry, once with a slash at its end.
+func (repository *Repository) UntrackedPaths(directory string) ([]string, error) {
+	root, err := repository.Root(directory)
+	if err != nil {
+		return nil, err
+	}
+	content, _ := os.ReadFile(filepath.Join(root, trackedMarker))
+	tracked := map[string]bool{}
+	for _, trackedPath := range strings.Fields(string(content)) {
+		tracked[trackedPath] = true
+	}
+	ignored := func(relative string) bool {
+		for _, entry := range repository.Ignored {
+			if relative == entry || (strings.HasSuffix(entry, "/") && strings.HasPrefix(relative, entry)) {
+				return true
+			}
+		}
+		return false
+	}
+	var untracked []string
+	err = filepath.WalkDir(directory, func(current string, entry fs.DirEntry, walkErr error) error {
+		if walkErr != nil || current == directory {
+			return walkErr
+		}
+		relative, err := filepath.Rel(directory, current)
+		if err != nil {
+			return err
+		}
+		relative = filepath.ToSlash(relative)
+		if entry.IsDir() {
+			// a repository inside, the fake's or a real one such as a worktree
+			_, fakeErr := os.Stat(filepath.Join(current, gitMarker))
+			_, realErr := os.Lstat(filepath.Join(current, ".git"))
+			if (fakeErr == nil || realErr == nil) && !ignored(relative+"/") {
+				untracked = append(untracked, relative+"/")
+				return fs.SkipDir
+			}
+			return nil
+		}
+		switch entry.Name() {
+		case gitMarker, trackedMarker, originMarker:
+			return nil
+		}
+		fromRoot, err := filepath.Rel(root, current)
+		if err != nil {
+			return err
+		}
+		if !tracked[filepath.ToSlash(fromRoot)] && !ignored(relative) {
+			untracked = append(untracked, relative)
+		}
+		return nil
+	})
+	sort.Strings(untracked)
+	return untracked, err
+}
+
 // TrackedPaths reads the tracked marker and keeps what lies under the paths.
 func (repository *Repository) TrackedPaths(directory string, relativePaths []string) ([]string, error) {
 	root, err := repository.Root(directory)

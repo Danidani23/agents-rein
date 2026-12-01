@@ -32,7 +32,7 @@ flowchart TB
         end
         subgraph services["2_services"]
             svc["services<br/>credentials, organizations, clones, placements, hosting, snapshots, records, workingcopy, ledger, proposalfiles, proposals, judge, updates"]
-            libs["libraries<br/>address, declaration, lint, exchange, machine, refusal, scaffold, distill, proposal, resolve, compile, semver"]
+            libs["libraries<br/>address, declaration, lint, exchange, machine, refusal, scaffold, distill, proposal, resolve, compile, semver, layouts"]
         end
     end
     ports["internal/ports<br/>Host, Repository, Agent, AgentCatalogue, State, Documents, Prompter, Judge, MachineLock, Keychain"]
@@ -65,7 +65,7 @@ flowchart TB
 | Shared wording | `internal/app/0_gateway/wording` | the sentences the CLI and the pages both show, what a command will do, what it did and what comes next, built from the orchestration's plain data (D60); each gateway lays them out its own way | `1_orchestration`, the libraries |
 | Orchestration | `internal/app/1_orchestration` | the one concrete `Orchestrator`, which embeds `Services`: the workflows, the queries, the saga runner, `NewServices` and `New` | `2_services`, `ports` |
 | Services | `internal/app/2_services/<service>` | one piece of state or one kind of side effect each, behind the ports | `ports`, the libraries |
-| Libraries | `internal/app/2_services/{address, declaration, lint, exchange, machine, refusal, scaffold, distill, proposal, resolve, compile, semver}` | pure logic and data types, no I/O beyond reading or writing files they are pointed at | the other libraries |
+| Libraries | `internal/app/2_services/{address, declaration, lint, exchange, machine, refusal, scaffold, distill, proposal, resolve, compile, semver, layouts}` | pure logic and data types, no I/O beyond reading or writing files they are pointed at | the other libraries |
 | Ports | `internal/ports` | the interfaces at the edge and their data types | the libraries |
 | Adapters | `internal/adapters/<name>` | one implementation of a port each; `fake` holds the in-memory ones every layer's tests use | `ports`, the libraries, `adapters/execute` |
 

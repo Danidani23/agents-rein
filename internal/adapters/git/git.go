@@ -159,14 +159,15 @@ func (repository Repository) RootCommits(directory string) ([]string, error) {
 	return strings.Fields(result.Stdout), nil
 }
 
-// TrackedPaths asks the index which of the paths it holds.
+// TrackedPaths asks the index which of the paths it holds; separated by
+// NUL, so a name with a space or an accent stays whole and unquoted.
 func (repository Repository) TrackedPaths(directory string, relativePaths []string) ([]string, error) {
-	arguments := append([]string{"ls-files", "--"}, relativePaths...)
+	arguments := append([]string{"ls-files", "-z", "--"}, relativePaths...)
 	result, err := repository.Runner.Run(directory, "git", arguments...)
 	if err != nil {
 		return nil, err
 	}
-	return strings.Fields(result.Stdout), nil
+	return nulSeparated(result.Stdout), nil
 }
 
 // IgnoredPaths asks git which paths under directory it ignores, an ignored
@@ -177,13 +178,29 @@ func (repository Repository) IgnoredPaths(directory string) ([]string, error) {
 	if err != nil {
 		return nil, err
 	}
-	var ignored []string
-	for _, entry := range strings.Split(result.Stdout, "\x00") {
+	return nulSeparated(result.Stdout), nil
+}
+
+// UntrackedPaths asks git which files under directory it neither tracks
+// nor ignores, a repository inside, such as a worktree, listed once with a
+// slash at its end; separated by NUL, so a name with a space stays whole.
+func (repository Repository) UntrackedPaths(directory string) ([]string, error) {
+	result, err := repository.Runner.Run(directory, "git", "ls-files", "--others", "--exclude-standard", "-z")
+	if err != nil {
+		return nil, err
+	}
+	return nulSeparated(result.Stdout), nil
+}
+
+// nulSeparated splits git's -z output into its entries.
+func nulSeparated(output string) []string {
+	var entries []string
+	for _, entry := range strings.Split(output, "\x00") {
 		if entry != "" {
-			ignored = append(ignored, entry)
+			entries = append(entries, entry)
 		}
 	}
-	return ignored, nil
+	return entries
 }
 
 // StagePaths stages additions, changes and deletions under the paths.

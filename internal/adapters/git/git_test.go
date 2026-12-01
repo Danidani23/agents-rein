@@ -260,3 +260,38 @@ func TestRepositoryFailuresNameWhatRan(t *testing.T) {
 		t.Fatalf("root outside a repository: %v", err)
 	}
 }
+
+func TestTrackedPaths(t *testing.T) {
+	isolate(t)
+	root := t.TempDir()
+	git(t, root, "init", "-q", "--initial-branch=main")
+	for _, relative := range []string{"main.go", "docs/my AGENTS.md", "docs/résumé.md"} {
+		target := filepath.Join(root, filepath.FromSlash(relative))
+		_ = os.MkdirAll(filepath.Dir(target), 0o755)
+		_ = os.WriteFile(target, []byte("x"), 0o644)
+	}
+	git(t, root, "add", "--", ".")
+	tracked, err := Repository{}.TrackedPaths(root, []string{"."})
+	// a name with a space and one with an accent come back whole and unquoted
+	if err != nil || strings.Join(tracked, ",") != "docs/my AGENTS.md,docs/résumé.md,main.go" {
+		t.Fatalf("tracked %q err %v", tracked, err)
+	}
+}
+
+func TestUntrackedPaths(t *testing.T) {
+	isolate(t)
+	root := t.TempDir()
+	git(t, root, "init", "-q", "--initial-branch=main")
+	for relative, content := range map[string]string{".gitignore": ".tmp/\n", "main.go": "package main", ".tmp/x.md": "x", ".agents/rules/a b.md": "new", ".claude/worktrees/feature/main.go": "package main"} {
+		target := filepath.Join(root, filepath.FromSlash(relative))
+		_ = os.MkdirAll(filepath.Dir(target), 0o755)
+		_ = os.WriteFile(target, []byte(content), 0o644)
+	}
+	git(t, filepath.Join(root, ".claude", "worktrees", "feature"), "init", "-q", "--initial-branch=main")
+	git(t, root, "add", "--", "main.go")
+	untracked, err := Repository{}.UntrackedPaths(root)
+	// the new files, a name with a space whole, nothing ignored, a worktree once with its slash
+	if err != nil || strings.Join(untracked, ",") != ".agents/rules/a b.md,.claude/worktrees/feature/,.gitignore" {
+		t.Fatalf("untracked %q err %v", untracked, err)
+	}
+}

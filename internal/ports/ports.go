@@ -176,6 +176,10 @@ type Repository interface {
 	// IgnoredPaths are the paths under directory, relative to it, that the
 	// repository ignores, an ignored folder once with a slash at its end.
 	IgnoredPaths(directory string) ([]string, error)
+	// UntrackedPaths are the files under directory, relative to it, that
+	// the repository neither tracks nor ignores, a repository inside it,
+	// such as a worktree, once with a slash at its end.
+	UntrackedPaths(directory string) ([]string, error)
 	// StagePaths stages the paths: additions, changes and deletions alike.
 	StagePaths(directory string, relativePaths []string) error
 	// HasStagedChanges reports whether a commit would have content.

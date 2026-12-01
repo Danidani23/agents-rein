@@ -2,6 +2,7 @@ package orchestration
 
 import (
 	"fmt"
+	"maps"
 	"path"
 	"path/filepath"
 	"slices"
@@ -11,6 +12,7 @@ import (
 
 	"github.com/Danidani23/agents-rein/internal/app/2_services/address"
 	"github.com/Danidani23/agents-rein/internal/app/2_services/distill"
+	"github.com/Danidani23/agents-rein/internal/app/2_services/layouts"
 	"github.com/Danidani23/agents-rein/internal/app/2_services/lint"
 	"github.com/Danidani23/agents-rein/internal/app/2_services/proposal"
 
@@ -251,6 +253,109 @@ func (orchestrator Orchestrator) SyncedFiles(clonePath string) ([]SyncedFile, er
 		files = append(files, SyncedFile{Path: insert.Path, Address: insert.Address, WrittenAt: insert.WrittenAt, State: state})
 	}
 	return files, nil
+}
+
+// SettingsOutside is what a project folder holds that agents read as
+// settings and rein did not write (D77): the files in a known layout, and
+// the Markdown no layout names that only looks like settings (D78), both
+// in path order.
+type SettingsOutside struct {
+	Folder     string
+	Found      []layouts.Setting
+	LookAlikes []layouts.LookAlike
+}
+
+// SettingsOutsideRein looks through the project folder directory is in for
+// the files of every known layout: the agents' rein writes for, as their
+// adapters name them, then the table's rows. The layouts' own places are
+// walked on disk, ignored files included, since rein's block in .gitignore
+// hides .claude; the files read in every folder and the signs come from
+// git's lists of what it tracks, does not track and ignores, never from a
+// folder it ignores whole. In a clone rein initialised, what sync wrote is
+// left out. It changes nothing.
+func (orchestrator Orchestrator) SettingsOutsideRein(directory string) (SettingsOutside, error) {
+	services := orchestrator.Services
+	location, err := services.WorkingCopy.Locate(directory)
+	if err != nil {
+		return SettingsOutside{}, refusal.New(directory + " is not in a git repository with a commit")
+	}
+	folder := location.Folder
+	written, err := writtenBySync(services, folder)
+	if err != nil {
+		return SettingsOutside{}, err
+	}
+	var rows []layouts.Row
+	for _, agent := range services.Snapshots.Agents {
+		rows = append(rows, layouts.ForAgent(agent.Name(), agent.Format(), agent.ProjectHarnessPaths(), agent.PersonalPaths()))
+	}
+	rows = append(rows, layouts.Known()...)
+	candidates := map[string]bool{}
+	for _, relative := range services.WorkingCopy.FilesUnder(folder, layouts.Roots(rows)) {
+		candidates[relative] = true
+	}
+	tracked, err := services.WorkingCopy.TrackedFiles(folder)
+	if err != nil {
+		return SettingsOutside{}, err
+	}
+	untracked, err := services.WorkingCopy.UntrackedFiles(folder)
+	if err != nil {
+		return SettingsOutside{}, err
+	}
+	ignored, err := services.WorkingCopy.Ignored(folder)
+	if err != nil {
+		return SettingsOutside{}, err
+	}
+	for _, listed := range [][]string{tracked, untracked, ignored} {
+		for _, relative := range listed {
+			// a folder git ignores whole is never looked into
+			if !strings.HasSuffix(relative, "/") {
+				candidates[relative] = true
+			}
+		}
+	}
+	outside := SettingsOutside{Folder: folder}
+	// a tracked file deleted from the folder is not there to take in
+	for _, relative := range services.WorkingCopy.Present(folder, slices.Sorted(maps.Keys(candidates))) {
+		if written[relative] {
+			continue
+		}
+		setting, found := layouts.Match(rows, relative)
+		if found {
+			outside.Found = append(outside.Found, setting)
+			continue
+		}
+		if !layouts.IsMarkdown(relative) {
+			continue
+		}
+		lookAlike, found := layouts.SignOf(relative, services.WorkingCopy.ReadFile(folder, relative))
+		if found {
+			outside.LookAlikes = append(outside.LookAlikes, lookAlike)
+		}
+	}
+	return outside, nil
+}
+
+// writtenBySync is the paths sync wrote into folder when it is a clone
+// rein initialised, by its record of what it wrote; none otherwise.
+func writtenBySync(services Services, folder string) (map[string]bool, error) {
+	written := map[string]bool{}
+	clones, err := services.Organizations.ProjectClones()
+	if err != nil {
+		return nil, err
+	}
+	for _, clone := range clones {
+		if clone.ClonePath != folder {
+			continue
+		}
+		inserts, err := services.Ledger.InsertsOf(clone.Organization, clone.ClonePath)
+		if err != nil {
+			return nil, err
+		}
+		for _, insert := range inserts {
+			written[insert.Path] = true
+		}
+	}
+	return written, nil
 }
 
 // skillListingCap is the most of a skill's description Claude Code lists
